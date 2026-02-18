@@ -1,0 +1,192 @@
+<!-- backend/api/admin/test_create_option.html -->
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Create Option API</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .form-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .response {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .response.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .response.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .response pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="form-container">
+        <h1>Test Create Option API</h1>
+
+        <form id="createOptionForm">
+            <div class="form-group">
+                <label for="category_id">Kategori *</label>
+                <select id="category_id" name="category_id" required>
+                    <option value="">-- Pilih Kategori --</option>
+                    <option value="1">Smartphone</option>
+                    <option value="2">Laptop Kerja</option>
+                    <option value="3">Kost Mahasiswa</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="name">Nama Opsi *</label>
+                <input type="text" id="name" name="name" placeholder="Contoh: Samsung Galaxy S24" required>
+            </div>
+
+            <div class="form-group">
+                <label for="brand">Brand</label>
+                <input type="text" id="brand" name="brand" placeholder="Contoh: Samsung">
+            </div>
+
+            <div class="form-group">
+                <label for="short_description">Deskripsi Singkat</label>
+                <input type="text" id="short_description" name="short_description"
+                    placeholder="Deskripsi singkat produk">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Deskripsi Lengkap</label>
+                <textarea id="description" name="description" placeholder="Deskripsi detail produk"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="specifications">Spesifikasi</label>
+                <textarea id="specifications" name="specifications"
+                    placeholder="RAM: 8GB, Storage: 256GB, dll"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="image">Gambar Utama</label>
+                <input type="file" id="image" name="image" accept="image/jpeg,image/jpg,image/png,image/webp">
+            </div>
+
+            <div class="form-group">
+                <label for="images">Gambar Tambahan (Multiple)</label>
+                <input type="file" id="images" name="images[]" accept="image/jpeg,image/jpg,image/png,image/webp"
+                    multiple>
+            </div>
+
+            <button type="submit">Create Option</button>
+        </form>
+
+        <div id="response" class="response"></div>
+    </div>
+
+    <script>
+        document.getElementById('createOptionForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const formData = new FormData(this);
+            const responseDiv = document.getElementById('response');
+
+            try {
+                responseDiv.style.display = 'none';
+
+                const response = await fetch('create_option.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                responseDiv.style.display = 'block';
+
+                if (data.success) {
+                    responseDiv.className = 'response success';
+                    responseDiv.innerHTML = '<strong>Success!</strong><br>' + data.message + '<br><pre>' + JSON.stringify(data.data, null, 2) + '</pre>';
+                    this.reset();
+                } else {
+                    responseDiv.className = 'response error';
+                    responseDiv.innerHTML = '<strong>Error!</strong><br>' + (data.errors ? data.errors.join('<br>') : data.error);
+                }
+            } catch (error) {
+                responseDiv.style.display = 'block';
+                responseDiv.className = 'response error';
+                responseDiv.innerHTML = '<strong>Error!</strong><br>' + error.message;
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decision Helper Backend Test</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .card { border: 1px solid #ccc; padding: 15px; margin-bottom: 20px; border-radius: 5px; }
+        button { padding: 10px 15px; background: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        pre { background: #f4f4f4; padding: 10px; overflow-x: auto; border-radius: 4px; }
+        h3 { margin-top: 0; }
+        .row { display: flex; gap: 10px; margin-bottom: 10px; }
+        input { padding: 8px; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+
+    <h1>Backend API Tester</h1>
+    <p>Gunakan halaman ini untuk memastikan backend PHP berjalan dengan baik.</p>
+
+    <!-- Test 1: Get Categories -->
+    <div class="card">
+        <h3>1. Get Categories (GET)</h3>
+        <p>Mengambil daftar kategori keputusan.</p>
+        <button onclick="testCategories()">Test Get Categories</button>
+        <pre id="res-categories">Hasil akan muncul di sini...</pre>
+    </div>
+
+    <!-- Test 2: Get Criteria -->
+    <div class="card">
+        <h3>2. Get Criteria (GET)</h3>
+        <p>Mengambil kriteria untuk Kategori ID tertentu.</p>
+        <div class="row">
+            <input type="number" id="cat-id" value="1" placeholder="Category ID">
+            <button onclick="testCriteria()">Test Get Criteria</button>
+        </div>
+        <pre id="res-criteria">Hasil akan muncul di sini...</pre>
+    </div>
+
+    <!-- Test 3: Save Preference (POST) -->
+    <div class="card">
+        <h3>3. Save Preferences (POST)</h3>
+        <p>Simulasi menyimpan bobot user (Hardcoded Data).</p>
+        <button onclick="testSave()">Test Save Preference</button>
+        <pre id="res-save">Hasil akan muncul di sini...</pre>
+    </div>
+
+    <!-- Test 4: Calculate (GET) -->
+    <div class="card">
+        <h3>4. Calculate Score (GET)</h3>
+        <p>Hitung skor berdasarkan Session ID.</p>
+        <div class="row">
+            <input type="number" id="sess-id" value="1" placeholder="Session ID">
+            <button onclick="testCalculate()">Test Calculate</button>
+        </div>
+        <pre id="res-calc">Hasil akan muncul di sini...</pre>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost/dcchlp/backend/api';
+
+        async function testCategories() {
+            const el = document.getElementById('res-categories');
+            el.innerText = 'Loading...';
+            try {
+                const res = await fetch(`${API_URL}/get_categories.php`);
+                const data = await res.json();
+                el.innerText = JSON.stringify(data, null, 2);
+            } catch (err) {
+                el.innerText = 'Error: ' + err.message;
+            }
+        }
+
+        async function testCriteria() {
+            const id = document.getElementById('cat-id').value;
+            const el = document.getElementById('res-criteria');
+            el.innerText = 'Loading...';
+            try {
+                const res = await fetch(`${API_URL}/get_criteria.php?category_id=${id}`);
+                const data = await res.json();
+                el.innerText = JSON.stringify(data, null, 2);
+            } catch (err) {
+                el.innerText = 'Error: ' + err.message;
+            }
+        }
+
+        async function testSave() {
+            const el = document.getElementById('res-save');
+            el.innerText = 'Sending Data...';
+            
+            // Dummy Data untuk Testing POST
+            const payload = {
+                user_id: 1,
+                category_id: 1,
+                title: "Test Session via API Tester",
+                weights: [
+                    { criteria_id: 1, weight: 0.8 }, // Harga
+                    { criteria_id: 2, weight: 1.0 }, // RAM
+                    { criteria_id: 3, weight: 0.5 }, // Storage
+                    { criteria_id: 4, weight: 0.9 }, // Battery
+                    { criteria_id: 5, weight: 0.3 }  // Camera
+                ]
+            };
+
+            try {
+                const res = await fetch(`${API_URL}/save_preference.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                el.innerText = JSON.stringify(data, null, 2);
+                
+                // Update session ID if success
+                if(data.session_id) {
+                    document.getElementById('sess-id').value = data.session_id;
+                    alert("Session ID " + data.session_id + " berhasil dibuat! Lanjut ke langkah 4.");
+                }
+            } catch (err) {
+                el.innerText = 'Error: ' + err.message;
+            }
+        }
+
+        async function testCalculate() {
+            const id = document.getElementById('sess-id').value;
+            const el = document.getElementById('res-calc');
+            el.innerText = 'Calculating...';
+            try {
+                const res = await fetch(`${API_URL}/calculate.php?session_id=${id}`);
+                const data = await res.json();
+                el.innerText = JSON.stringify(data, null, 2);
+            } catch (err) {
+                el.innerText = 'Error: ' + err.message;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Dashboard - No Loop</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Dashboard Test - Infinite Loop Fix</h1>
+
+    <div id="status" class="status">Initializing...</div>
+
+    <div>
+        <label>Category:</label>
+        <select id="category-filter">
+            <option value="0">All</option>
+        </select>
+
+        <label>Limit:</label>
+        <select id="limit-filter">
+            <option value="10">10</option>
+            <option value="20">20</option>
+        </select>
+    </div>
+
+    <div id="data-container"></div>
+    <div id="pagination"></div>
+
+    <h3>Request Log:</h3>
+    <div id="log" style="background: #f5f5f5; padding: 10px; max-height: 300px; overflow-y: auto;"></div>
+
+    <script>
+        const API_BASE = 'http://localhost/dcchlp/backend/api';
+        let requestCount = 0;
+        let isLoading = false;
+        let isInitialized = false;
+
+        function log(message) {
+            requestCount++;
+            const logDiv = document.getElementById('log');
+            const time = new Date().toLocaleTimeString();
+            logDiv.innerHTML = `<div>${requestCount}. [${time}] ${message}</div>` + logDiv.innerHTML;
+
+            if (requestCount > 10) {
+                document.getElementById('status').className = 'status error';
+                document.getElementById('status').textContent = '❌ INFINITE LOOP DETECTED! ' + requestCount + ' requests';
+            }
+        }
+
+        async function fetchAPI(endpoint) {
+            log(`Fetching: ${endpoint}`);
+            const response = await fetch(`${API_BASE}/${endpoint}`);
+            return await response.json();
+        }
+
+        async function loadOptions(page = 1) {
+            if (isLoading) {
+                log('⚠️ Already loading, skipping...');
+                return;
+            }
+
+            isLoading = true;
+            log(`Loading options page ${page}...`);
+
+            try {
+                const categoryId = document.getElementById('category-filter').value;
+                const limit = document.getElementById('limit-filter').value;
+
+                const data = await fetchAPI(`admin/get_options_by_category.php?category_id=${categoryId}&page=${page}&limit=${limit}`);
+
+                if (data && data.success) {
+                    document.getElementById('data-container').innerHTML = `
+                        <p>✅ Loaded ${data.data.length} items (Total: ${data.pagination.total_items})</p>
+                    `;
+                    renderPagination(data.pagination);
+
+                    document.getElementById('status').className = 'status success';
+                    document.getElementById('status').textContent = `✅ Success! ${requestCount} total requests`;
+                }
+            } catch (error) {
+                log(`❌ Error: ${error.message}`);
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        function renderPagination(pagination) {
+            const container = document.getElementById('pagination');
+            let html = '';
+
+            if (pagination.has_prev) {
+                html += `<button onclick="loadOptions(${pagination.current_page - 1})">Prev</button>`;
+            }
+
+            html += `<span>Page ${pagination.current_page} of ${pagination.total_pages}</span>`;
+
+            if (pagination.has_next) {
+                html += `<button onclick="loadOptions(${pagination.current_page + 1})">Next</button>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        async function loadCategories() {
+            log('Loading categories...');
+            const data = await fetchAPI('get_categories.php');
+            const select = document.getElementById('category-filter');
+            select.innerHTML = '<option value="0">All Categories</option>';
+            data.forEach(cat => {
+                select.innerHTML += `<option value="${cat.id}">${cat.name}</option>`;
+            });
+        }
+
+        // Debounce function
+        function debounce(func, wait) {
+            let timeout;
+            return function (...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+
+        // Initialize ONCE
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (isInitialized) {
+                log('⚠️ Already initialized!');
+                return;
+            }
+            isInitialized = true;
+
+            log('Initializing dashboard...');
+
+            await loadCategories();
+
+            // Setup event listeners with debounce
+            const debouncedLoad = debounce(() => loadOptions(1), 300);
+            document.getElementById('category-filter').addEventListener('change', debouncedLoad);
+            document.getElementById('limit-filter').addEventListener('change', debouncedLoad);
+
+            await loadOptions(1);
+        });
+    </script>
+</body>
+
+</html>

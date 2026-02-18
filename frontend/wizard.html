@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Preference Wizard | Decision Helper</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+        rel="stylesheet" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#3b82f6",
+                        "accent": "#8b5cf6",
+                        "glass-border": "rgba(255, 255, 255, 0.2)",
+                        "glass-bg": "rgba(255, 255, 255, 0.7)",
+                        "glass-bg-dark": "rgba(17, 25, 40, 0.75)",
+                    },
+                    fontFamily: {
+                        "sans": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                        'blob': 'blob 7s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        }
+                    }
+                },
+            },
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-mesh {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(at 0% 0%, hsla(253, 16%, 7%, 1) 0, transparent 50%),
+                radial-gradient(at 50% 0%, hsla(225, 39%, 30%, 1) 0, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(339, 49%, 30%, 1) 0, transparent 50%);
+            background-size: 200% 200%;
+            animation: gradient-anim 15s ease infinite;
+        }
+
+        .blob {
+            position: absolute;
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.4) 0%, rgba(139, 92, 246, 0.4) 100%);
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.6;
+            border-radius: 50%;
+            animation: blob 10s infinite cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Glassmorphism Card */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        .dark .glass-panel {
+            background: rgba(17, 24, 39, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        /* 3D Tilt Card */
+        .tilt-card {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+            transition: transform 0.1s ease-out;
+            /* Super snappy for tilt */
+        }
+
+        .tilt-inner {
+            transform: translateZ(20px);
+            transition: all 0.3s ease;
+        }
+
+        /* Transitions */
+        .step-enter {
+            opacity: 0;
+            transform: translateX(50px) scale(0.95);
+            filter: blur(4px);
+        }
+
+        .step-enter-active {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+            filter: blur(0);
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .step-exit {
+            opacity: 1;
+            transform: translateX(0) scale(1);
+            filter: blur(0);
+        }
+
+        .step-exit-active {
+            opacity: 0;
+            transform: translateX(-50px) scale(0.95);
+            filter: blur(4px);
+            transition: all 0.4s ease-in;
+        }
+
+        /* Icon Glow */
+        .icon-glow {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+        }
+    </style>
+</head>
+
+<body
+    class="text-slate-800 dark:text-white transition-colors duration-300 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Ambient Background -->
+    <div class="fixed inset-0 z-0 bg-slate-50 dark:bg-slate-900 transition-colors duration-500"></div>
+    <div class="blob top-0 left-0 w-96 h-96 bg-blue-400 translate-x-[-30%] translate-y-[-30%] delay-0"></div>
+    <div class="blob top-1/2 left-1/2 w-80 h-80 bg-purple-400 translate-x-[-50%] translate-y-[-50%] delay-2000"></div>
+    <div class="blob bottom-0 right-0 w-96 h-96 bg-indigo-400 translate-x-[30%] translate-y-[30%] delay-4000"></div>
+
+    <!-- Main Wizard Container -->
+    <div
+        class="relative z-10 w-full max-w-4xl glass-panel rounded-3xl overflow-hidden flex flex-col min-h-[600px] transition-all duration-300">
+
+        <!-- Header -->
+        <header
+            class="flex items-center justify-between px-8 py-6 border-b border-gray-200/50 dark:border-gray-700/50 relative z-20">
+            <button onclick="goBack()"
+                class="flex items-center gap-2 text-slate-500 hover:text-primary transition-colors group">
+                <div
+                    class="size-10 rounded-full bg-white/50 dark:bg-slate-800/50 flex items-center justify-center group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-rounded">arrow_back</span>
+                </div>
+            </button>
+            <div class="flex flex-col items-center">
+                <span class="text-xs font-bold tracking-widest text-primary uppercase">Mendefinisikan Prioritas</span>
+                <span id="category-name-display" class="font-bold text-lg">Loading...</span>
+            </div>
+            <div class="size-10"></div> <!-- Spacer -->
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="px-8 pt-6 pb-2 relative z-20">
+            <div class="flex justify-between text-xs font-bold text-slate-400 mb-2 uppercase tracking-wide">
+                <span id="step-count">Langkah 1</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="h-2 w-full bg-gray-200/50 dark:bg-gray-700/50 rounded-full overflow-hidden backdrop-blur-sm">
+                <div id="progress-bar"
+                    class="h-full bg-gradient-to-r from-blue-500 to-purple-600 shadow-[0_0_15px_rgba(59,130,246,0.5)] transition-all duration-700 ease-out"
+                    style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Dynamic Content -->
+        <main class="flex-1 relative flex items-center justify-center p-8 md:p-12 overflow-hidden">
+            <!-- Loading Spinner -->
+            <div id="loader"
+                class="absolute inset-0 flex items-center justify-center z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm transition-opacity duration-300">
+                <div class="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+            </div>
+
+            <!-- Content Wrapper -->
+            <div id="step-container" class="w-full max-w-3xl">
+                <!-- Injected via JS -->
+            </div>
+        </main>
+
+        <!-- Footer Actions -->
+        <footer
+            class="px-8 py-6 border-t border-gray-200/50 dark:border-gray-700/50 flex justify-between items-center bg-white/30 dark:bg-slate-900/30 relative z-20">
+            <button onclick="prevStep()" id="btn-prev"
+                class="px-6 py-3 rounded-xl font-bold text-slate-500 hover:bg-white/50 dark:hover:bg-slate-800/50 transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-2">
+                <span class="material-symbols-rounded">arrow_back</span>
+                Kembali
+            </button>
+            <button onclick="nextStep()" id="btn-next"
+                class="group relative px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-xl font-bold text-white shadow-lg shadow-blue-500/30 hover:shadow-blue-500/50 hover:scale-105 active:scale-95 transition-all text-lg flex items-center gap-2 overflow-hidden">
+                <span class="relative z-10" id="btn-next-text">Lanjut</span>
+                <span
+                    class="material-symbols-rounded relative z-10 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                <div
+                    class="absolute inset-0 bg-gradient-to-r from-indigo-600 to-blue-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                </div>
+            </button>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+
+    <!-- 3D Tilt Script (Vanilla) -->
+    <script>
+        function initTilt(element) {
+            element.addEventListener('mousemove', handleMove);
+            element.addEventListener('mouseleave', handleLeave);
+            element.addEventListener('mousedown', handleDown);
+            element.addEventListener('mouseup', handleUp);
+        }
+
+        function handleMove(e) {
+            const el = e.currentTarget;
+            const rect = el.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            const rotateX = ((y - centerY) / centerY) * -10; // Max 10deg
+            const rotateY = ((x - centerX) / centerX) * 10;
+
+            el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+        }
+
+        function handleLeave(e) {
+            const el = e.currentTarget;
+            el.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)`;
+        }
+
+        function handleDown(e) {
+            const el = e.currentTarget;
+            el.style.transform += ` scale3d(0.95, 0.95, 0.95)`;
+        }
+        function handleUp(e) {
+            const el = e.currentTarget;
+            el.style.transform = el.style.transform.replace(' scale3d(0.95, 0.95, 0.95)', '');
+        }
+    </script>
+
+    <script>
+        // === STATE ===
+        let currentStep = 0;
+        let criteriaList = [];
+        let userWeights = {};
+        let categoryData = null;
+        let sessionTitle = '';
+        const container = document.getElementById('step-container');
+
+        // === INIT ===
+        document.addEventListener('DOMContentLoaded', async () => {
+            const stored = localStorage.getItem('selectedCategory');
+            if (!stored) window.location.href = 'home.html';
+
+            categoryData = JSON.parse(stored);
+            document.getElementById('category-name-display').innerText = categoryData.name;
+
+            try {
+                const fetched = await fetchAPI(`get_criteria.php?category_id=${categoryData.id}`);
+                if (fetched && fetched.length > 0) {
+                    criteriaList = fetched;
+                    renderStep(0, 'init'); // Initial render
+                }
+            } catch (e) { console.error(e); }
+
+            document.getElementById('loader').classList.add('opacity-0', 'pointer-events-none');
+        });
+
+        // === RENDER LOGIC ===
+        function renderStep(stepIndex, direction = 'next') {
+            // 1. Exit Animation
+            if (direction !== 'init') {
+                container.className = 'w-full max-w-3xl step-exit-active';
+            }
+
+            setTimeout(() => {
+                // 2. Logic Update
+                const total = criteriaList.length + 1;
+                const pct = Math.round(((stepIndex + 1) / total) * 100);
+                document.getElementById('progress-bar').style.width = `${pct}%`;
+                document.getElementById('progress-percent').innerText = `${pct}%`;
+                document.getElementById('step-count').innerText = `Langkah ${stepIndex + 1}/${total}`;
+
+                document.getElementById('btn-prev').disabled = stepIndex === 0;
+
+                // 3. Content Gen
+                const getPlaceholder = (catName) => {
+                    const lower = catName?.toLowerCase() || '';
+                    if (lower.includes('laptop')) return 'Contoh: Cari Laptop Editing...';
+                    if (lower.includes('smartphone') || lower.includes('hp')) return 'Contoh: Cari HP Gaming Murah...';
+                    if (lower.includes('kost') || lower.includes('tinggal')) return 'Contoh: Cari Kost Dekat Kampus...';
+                    return 'Contoh: Beri Nama Sesi Ini...';
+                };
+
+                let html = '';
+
+                if (stepIndex < criteriaList.length) {
+                    // CRITERIA STEP
+                    const c = criteriaList[stepIndex];
+                    const val = userWeights[c.id] || 5;
+
+                    document.getElementById('btn-next-text').innerText = 'Lanjut';
+                    html = `
+                        <div class="text-center mb-10 tilt-inner">
+                            <h2 class="text-3xl md:text-4xl font-extrabold text-slate-800 dark:text-white mb-3 tracking-tight">${c.name}?</h2>
+                            <p class="text-slate-500 dark:text-slate-300 text-lg font-medium leading-relaxed max-w-xl mx-auto">${c.description || 'Seberapa besar pengaruh faktor ini terhadap keputusan Anda?'}</p>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            ${renderOptionCard(c.id, 2, 'Kurang Penting', 'low_priority', 'text-slate-400', 'bg-slate-100 dark:bg-slate-800', val)}
+                            ${renderOptionCard(c.id, 5, 'Cukup Penting', 'balance', 'text-blue-500', 'bg-blue-50 dark:bg-blue-900/20', val)}
+                            ${renderOptionCard(c.id, 9, 'Sangat Penting', 'star', 'text-amber-500', 'bg-amber-50 dark:bg-amber-900/20', val)}
+                        </div>
+                    `;
+                } else {
+                    // FINAL STEP
+                    document.getElementById('btn-next-text').innerText = 'Analisis';
+                    const placeholder = getPlaceholder(categoryData.name);
+
+                    html = `
+                        <div class="text-center mb-10 tilt-inner select-none">
+                            <div class="relative size-24 mx-auto mb-8">
+                                <div class="absolute inset-0 bg-green-500/20 blur-2xl rounded-full animate-pulse"></div>
+                                <div class="relative size-24 rounded-full bg-gradient-to-tr from-green-400 to-emerald-600 flex items-center justify-center shadow-xl shadow-green-500/40 animate-pop-in">
+                                    <span class="material-symbols-rounded text-5xl text-white select-none overflow-hidden">done</span>
+                                </div>
+                            </div>
+                            <h2 class="text-3xl font-extrabold text-slate-800 dark:text-white mb-2 tracking-tight">Semua Siap!</h2>
+                            <p class="text-slate-500 dark:text-slate-400 text-lg font-medium">Beri nama sesi ini agar mudah diingat.</p>
+                        </div>
+                        <div class="max-w-md mx-auto relative group">
+                            <div class="absolute -inset-1 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl blur opacity-25 group-focus-within:opacity-75 transition duration-500 group-hover:opacity-100"></div>
+                            <input type="text" value="${sessionTitle}" oninput="sessionTitle = this.value" 
+                                class="relative w-full px-8 py-5 bg-white dark:bg-slate-800 border-none rounded-xl text-lg font-bold shadow-2xl focus:ring-0 placeholder-slate-300 dark:placeholder-slate-600 transition-all"
+                                placeholder="${placeholder}" autofocus>
+                        </div>
+                    `;
+                }
+
+                // 4. Inject & Enter Animation
+                container.innerHTML = html;
+                container.className = 'w-full max-w-3xl step-enter';
+
+                // Re-init Tilt
+                document.querySelectorAll('.tilt-card').forEach(el => initTilt(el));
+
+                requestAnimationFrame(() => {
+                    container.className = 'w-full max-w-3xl step-enter-active';
+                });
+
+            }, 300);
+        }
+
+        function renderOptionCard(cId, weight, label, icon, colorClass, bgClass, currentVal) {
+            const isSelected = currentVal == weight;
+            const activeClass = isSelected
+                ? 'ring-2 ring-primary bg-white dark:bg-slate-800 shadow-xl scale-[1.02]'
+                : 'bg-white/50 dark:bg-slate-800/50 hover:bg-white dark:hover:bg-slate-800 border-transparent hover:shadow-lg';
+
+            return `
+                <button onclick="selectOption(${cId}, ${weight})" 
+                    class="tilt-card group relative p-6 rounded-2xl border transition-all duration-300 ${activeClass}">
+                    
+                    ${isSelected ? '<div class="absolute top-4 right-4 text-primary animate-bounce"><span class="material-symbols-rounded text-xl">check_circle</span></div>' : ''}
+                    
+                    <div class="mb-4 size-16 rounded-2xl ${bgClass} flex items-center justify-center mx-auto transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110">
+                        <span class="material-symbols-rounded text-4xl ${colorClass}">${icon}</span>
+                    </div>
+                    
+                    <h3 class="text-lg font-bold text-slate-800 dark:text-white mb-1 tilt-inner">${label}</h3>
+                    <p class="text-xs font-semibold text-slate-400 uppercase tracking-wide tilt-inner">Bobot ${weight}</p>
+                </button>
+            `;
+        }
+
+        // === ACTIONS ===
+        function selectOption(cId, weight) {
+            userWeights[cId] = weight;
+            renderStep(currentStep, 'stay'); // Re-render logic to update active state without transition exit
+
+            // Auto advance
+            // setTimeout(() => nextStep(), 600);
+        }
+
+        function nextStep() {
+            if (currentStep < criteriaList.length) {
+                // Auto select default if null
+                if (!userWeights[criteriaList[currentStep].id]) userWeights[criteriaList[currentStep].id] = 5;
+                currentStep++;
+                renderStep(currentStep, 'next');
+            } else {
+                submitFinal();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                renderStep(currentStep, 'prev');
+            }
+        }
+
+        function goBack() { window.location.href = 'home.html'; }
+
+        async function submitFinal() {
+            const btn = document.getElementById('btn-next');
+            const originalContent = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<span class="animate-spin size-5 border-2 border-white rounded-full border-t-transparent mr-2"></span> Proses...`;
+
+            const title = sessionTitle.trim() || `Pencarian ${categoryData.name} - ${new Date().toLocaleDateString()}`;
+
+            const weightsArray = Object.keys(userWeights).map(k => ({ criteria_id: k, weight: userWeights[k] / 10 }));
+            // Fill missing with default
+            criteriaList.forEach(c => {
+                if (!userWeights[c.id]) weightsArray.push({ criteria_id: c.id, weight: 0.5 });
+            });
+
+            try {
+                const res = await fetchAPI('save_preference.php', 'POST', {
+                    user_id: 1, category_id: categoryData.id, title, weights: weightsArray
+                });
+
+                if (res?.session_id) {
+                    localStorage.setItem('currentSessionId', res.session_id);
+                    // Success Anim
+                    document.getElementById('step-container').innerHTML = `
+                        <div class="flex flex-col items-center justify-center py-20 text-center animate-pulse">
+                             <span class="material-symbols-rounded text-8xl text-green-500 mb-6">rocket_launch</span>
+                             <h2 class="text-3xl font-bold text-slate-800 dark:text-white mb-2">🚀 Sedang Menganalisis...</h2>
+                             <p class="text-slate-500">Kami sedang menghitung rekomendasi terbaik untuk Anda</p>
+                        </div>
+                    `;
+                    setTimeout(() => window.location.href = 'result.html', 1500);
+                } else { throw new Error(res.message); }
+            } catch (e) {
+                alert('😕 Oops! Terjadi kesalahan: ' + e.message + '\n\nCoba lagi atau hubungi admin jika masalah berlanjut.');
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>

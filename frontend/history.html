@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Riwayat Keputusan | Decision Helper</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+        rel="stylesheet" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#3b82f6",
+                        "accent": "#8b5cf6",
+                    },
+                    fontFamily: {
+                        "sans": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .blob {
+            position: absolute;
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.4) 0%, rgba(139, 92, 246, 0.4) 100%);
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.6;
+            border-radius: 50%;
+            animation: blob 10s infinite cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes blob {
+            0% {
+                transform: translate(0px, 0px) scale(1);
+            }
+
+            33% {
+                transform: translate(30px, -50px) scale(1.1);
+            }
+
+            66% {
+                transform: translate(-20px, 20px) scale(0.9);
+            }
+
+            100% {
+                transform: translate(0px, 0px) scale(1);
+            }
+        }
+
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        .dark .glass-panel {
+            background: rgba(17, 24, 39, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        /* Card Animations */
+        @keyframes slideOut {
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        .slide-out {
+            animation: slideOut 0.3s ease-out forwards;
+        }
+
+        /* 3D Tilt */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+        }
+    </style>
+
+    <!-- Auth Check -->
+    <script>
+        const session = localStorage.getItem('user_session');
+        if (!session) {
+            window.location.href = '../index.html';
+        }
+    </script>
+</head>
+
+<body
+    class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-white transition-colors duration-300 min-h-screen p-4 md:p-10 relative overflow-x-hidden">
+
+    <!-- Ambient Background -->
+    <div class="fixed inset-0 z-0 bg-slate-50 dark:bg-slate-900 transition-colors duration-500"></div>
+    <div class="blob top-0 left-0 w-96 h-96 bg-blue-400 translate-x-[-30%] translate-y-[-30%]"></div>
+    <div class="blob top-1/2 left-1/2 w-80 h-80 bg-purple-400 translate-x-[-50%] translate-y-[-50%]"></div>
+    <div class="blob bottom-0 right-0 w-96 h-96 bg-indigo-400 translate-x-[30%] translate-y-[30%]"></div>
+
+    <!-- Main Container -->
+    <div class="relative z-10 w-full max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="glass-panel p-6 md:p-8 rounded-3xl mb-8" data-aos="fade-down">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <button onclick="window.location.href='home.html'"
+                        class="size-12 rounded-xl bg-white/50 dark:bg-slate-800/50 flex items-center justify-center hover:scale-110 transition-transform">
+                        <span class="material-symbols-rounded text-2xl">arrow_back</span>
+                    </button>
+                    <div>
+                        <h1 class="text-3xl md:text-4xl font-extrabold">Riwayat Keputusan</h1>
+                        <p class="text-slate-500 dark:text-slate-400 text-sm">Lihat kembali keputusan yang pernah Anda
+                            buat</p>
+                    </div>
+                </div>
+                <button id="btn-clear-all" onclick="showClearAllModal()"
+                    class="hidden px-4 py-2 rounded-xl bg-red-100 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm font-bold hover:bg-red-200 dark:hover:bg-red-900/40 transition-all flex items-center gap-2 border border-red-200 dark:border-red-800/30">
+                    <span class="material-symbols-rounded text-lg">delete_sweep</span>
+                    <span class="hidden sm:inline">Bersihkan Semua</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- History Grid -->
+        <div id="history-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Loading Spinner -->
+            <div class="col-span-full flex justify-center py-20">
+                <div class="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+        <div
+            class="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl overflow-hidden animate-pop-in">
+            <div class="p-8 text-center">
+                <div
+                    class="size-16 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto mb-4">
+                    <span class="material-symbols-rounded text-red-600 dark:text-red-400 text-4xl">warning</span>
+                </div>
+                <h3 class="text-2xl font-bold mb-2">Hapus Riwayat?</h3>
+                <p class="text-slate-600 dark:text-slate-300 mb-6">
+                    Tindakan ini tidak dapat dibatalkan. Semua data terkait keputusan ini akan dihapus permanen.
+                </p>
+                <div class="flex gap-3">
+                    <button onclick="closeDeleteModal()"
+                        class="flex-1 px-6 py-3 rounded-xl font-bold bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 transition-colors">
+                        Batal
+                    </button>
+                    <button onclick="confirmDelete()"
+                        class="flex-1 px-6 py-3 rounded-xl font-bold bg-red-600 text-white hover:bg-red-700 transition-colors">
+                        Hapus
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script>
+        let deleteSessionId = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            AOS.init({ duration: 600, once: true });
+            await loadHistory();
+        });
+
+        async function loadHistory() {
+            const userSession = JSON.parse(localStorage.getItem('user_session'));
+            let userId = userSession?.id || 1;
+
+            try {
+                let history = await fetchAPI(`get_history.php?user_id=${userId}`);
+                const container = document.getElementById('history-container');
+                const clearBtn = document.getElementById('btn-clear-all');
+
+                // Fallback for demo: if user 1 has history and current user doesn't, 
+                // and user is user 1, ensure we get it.
+                // Or if current user has 0 but we want to check if they were using guest ID 1
+                if ((!history || history.length === 0) && userId !== 1) {
+                    console.log("No history for user", userId, "checking guest user 1...");
+                    const guestHistory = await fetchAPI(`get_history.php?user_id=1`);
+                    if (guestHistory && guestHistory.length > 0) {
+                        history = guestHistory;
+                        userId = 1; // Temporary switch for display
+                    }
+                }
+
+                if (history && history.length > 0) {
+                    clearBtn.classList.remove('hidden');
+                    container.innerHTML = history.map((h, idx) => `
+                        <div class="glass-panel p-6 rounded-2xl hover:shadow-xl transition-all hover:-translate-y-1 group tilt-card"
+                            data-aos="fade-up" data-aos-delay="${idx * 100}">
+                            <div class="flex justify-between items-start mb-4">
+                                <div class="flex-1">
+                                    <h3 class="text-xl font-bold mb-2 group-hover:text-primary transition-colors">
+                                        ${h.title || 'Tanpa Judul'}
+                                    </h3>
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400">
+                                            ${h.category_name}
+                                        </span>
+                                    </div>
+                                    <p class="text-sm text-slate-500 dark:text-slate-400">
+                                        <span class="material-symbols-rounded text-xs align-middle">schedule</span>
+                                        ${new Date(h.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex gap-2 mt-4">
+                                <button onclick="viewHistory(${h.id})"
+                                    class="flex-1 py-2 rounded-lg bg-primary text-white font-bold hover:bg-primary/90 transition-colors flex items-center justify-center gap-2">
+                                    <span class="material-symbols-rounded text-lg">visibility</span>
+                                    Lihat Detail
+                                </button>
+                                <button onclick="showDeleteModal(${h.id})"
+                                    class="px-4 py-2 rounded-lg bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors">
+                                    <span class="material-symbols-rounded text-lg">delete</span>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    // Init tilt effect
+                    document.querySelectorAll('.tilt-card').forEach(card => {
+                        card.addEventListener('mousemove', handleTilt);
+                        card.addEventListener('mouseleave', resetTilt);
+                    });
+                } else {
+                    clearBtn.classList.add('hidden');
+                    // Empty State
+                    container.innerHTML = `
+                        <div class="col-span-full flex flex-col items-center justify-center py-20" data-aos="zoom-in">
+                            <div class="size-24 rounded-full bg-gradient-to-br from-blue-400 to-indigo-600 flex items-center justify-center mb-6 animate-pulse">
+                                <span class="material-symbols-rounded text-white text-5xl">history</span>
+                            </div>
+                            <h3 class="text-2xl font-bold mb-2">Belum ada riwayat keputusan 🤔</h3>
+                            <p class="text-slate-500 dark:text-slate-400 mb-6">Mulai buat keputusan pertama Anda!</p>
+                            <button onclick="window.location.href='home.html'"
+                                class="px-8 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-xl hover:shadow-lg hover:scale-105 transition-all">
+                                Mulai Sekarang 🚀
+                            </button>
+                        </div>
+                    `;
+                }
+            } catch (e) {
+                console.error('Error loading history:', e);
+                document.getElementById('history-container').innerHTML = `
+                    <div class="col-span-full text-center py-20">
+                        <p class="text-red-500 mb-2">😕 Gagal memuat riwayat</p>
+                        <button onclick="loadHistory()" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                            Coba Lagi
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function handleTilt(e) {
+            const card = e.currentTarget;
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const rotateX = ((y - centerY) / centerY) * -5;
+            const rotateY = ((x - centerX) / centerX) * 5;
+            card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+        }
+
+        function resetTilt(e) {
+            e.currentTarget.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)';
+        }
+
+        function viewHistory(sessionId) {
+            localStorage.setItem('currentSessionId', sessionId);
+            window.location.href = 'result.html';
+        }
+
+        function showDeleteModal(sessionId) {
+            deleteSessionId = sessionId;
+            document.getElementById('delete-modal').classList.remove('hidden');
+            document.getElementById('delete-modal').classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('delete-modal').classList.add('hidden');
+            document.getElementById('delete-modal').classList.remove('flex');
+            deleteSessionId = null;
+        }
+
+        function showClearAllModal() {
+            deleteSessionId = 'ALL';
+            document.getElementById('delete-modal').querySelector('h3').innerText = 'Bersihkan Semua?';
+            document.getElementById('delete-modal').querySelector('p').innerText = 'Tindakan ini akan menghapus SELURUH riwayat keputusan Anda secara permanen.';
+            document.getElementById('delete-modal').classList.remove('hidden');
+            document.getElementById('delete-modal').classList.add('flex');
+        }
+
+        async function confirmDelete() {
+            if (!deleteSessionId) return;
+
+            const userSession = JSON.parse(localStorage.getItem('user_session'));
+            const userId = userSession?.id || 1;
+
+            try {
+                let res;
+                if (deleteSessionId === 'ALL') {
+                    res = await fetchAPI(`delete_all_sessions.php?user_id=${userId}`, 'DELETE');
+                } else {
+                    res = await fetchAPI(`delete_session.php?session_id=${deleteSessionId}&user_id=${userId}`, 'DELETE');
+                }
+
+                if (res && res.success) {
+                    if (deleteSessionId === 'ALL') {
+                        // Animate all out
+                        document.querySelectorAll('.tilt-card').forEach(c => c.classList.add('slide-out'));
+                        setTimeout(() => loadHistory(), 300);
+                    } else {
+                        // Animate one out
+                        const cards = document.querySelectorAll('.tilt-card');
+                        const cardToRemove = Array.from(cards).find(card =>
+                            card.querySelector(`button[onclick="viewHistory(${deleteSessionId})"]`)
+                        );
+
+                        if (cardToRemove) {
+                            cardToRemove.classList.add('slide-out');
+                            setTimeout(() => loadHistory(), 300);
+                        }
+                    }
+
+                    closeDeleteModal();
+                } else {
+                    alert('😕 Gagal menghapus: ' + (res.message || 'Unknown error'));
+                }
+            } catch (e) {
+                console.error('Delete error:', e);
+                alert('😕 Terjadi kesalahan saat menghapus');
+            }
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('delete-modal').classList.add('hidden');
+            document.getElementById('delete-modal').classList.remove('flex');
+            deleteSessionId = null;
+            // Reset text
+            document.getElementById('delete-modal').querySelector('h3').innerText = 'Hapus Riwayat?';
+            document.getElementById('delete-modal').querySelector('p').innerText = 'Tindakan ini tidak dapat dibatalkan. Semua data terkait keputusan ini akan dihapus permanen.';
+        }
+    </script>
+</body>
+
+</html>

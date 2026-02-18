@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Debug Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .test-box {
+            background: white;
+            padding: 20px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .success {
+            color: green;
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+
+        pre {
+            background: #f8f8f8;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🔍 Quick Debug Dashboard</h1>
+
+    <div class="test-box">
+        <h2>1. Test API Base URL</h2>
+        <p>API Base: <code id="api-base">Loading...</code></p>
+        <button onclick="testCategories()">Test Categories API</button>
+        <button onclick="testOptions()">Test Options API</button>
+        <button onclick="testStats()">Test Stats API</button>
+        <div id="result1"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>2. Database Status</h2>
+        <div id="db-status">Checking...</div>
+    </div>
+
+    <div class="test-box">
+        <h2>3. All Tests</h2>
+        <button onclick="runAllTests()">Run All Tests</button>
+        <div id="all-results"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost/dcchlp/backend/api';
+        document.getElementById('api-base').textContent = API_BASE;
+
+        async function testCategories() {
+            const result = document.getElementById('result1');
+            result.innerHTML = '<p>Testing...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE}/get_categories.php`);
+                const data = await response.json();
+
+                if (Array.isArray(data) && data.length > 0) {
+                    result.innerHTML = `
+                        <p class="success">✅ Categories API Working!</p>
+                        <p>Found ${data.length} categories</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    result.innerHTML = `<p class="error">❌ No categories found</p>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+            }
+        }
+
+        async function testOptions() {
+            const result = document.getElementById('result1');
+            result.innerHTML = '<p>Testing...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE}/admin/get_options_by_category.php?category_id=0&page=1&limit=5`);
+                const data = await response.json();
+
+                if (data.success && data.data.length > 0) {
+                    result.innerHTML = `
+                        <p class="success">✅ Options API Working!</p>
+                        <p>Total: ${data.pagination.total_items} options</p>
+                        <p>Showing first 5:</p>
+                        <pre>${JSON.stringify(data.data.slice(0, 2), null, 2)}</pre>
+                    `;
+                } else {
+                    result.innerHTML = `<p class="error">❌ No options found</p><pre>${JSON.stringify(data, null, 2)}</pre>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+            }
+        }
+
+        async function testStats() {
+            const result = document.getElementById('result1');
+            result.innerHTML = '<p>Testing...</p>';
+
+            try {
+                const response = await fetch(`${API_BASE}/admin/get_category_stats.php`);
+                const data = await response.json();
+
+                if (data.success) {
+                    result.innerHTML = `
+                        <p class="success">✅ Stats API Working!</p>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `;
+                } else {
+                    result.innerHTML = `<p class="error">❌ Stats failed</p>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<p class="error">❌ Error: ${error.message}</p>`;
+            }
+        }
+
+        async function runAllTests() {
+            const result = document.getElementById('all-results');
+            result.innerHTML = '<h3>Running all tests...</h3>';
+
+            const tests = [
+                { name: 'Categories', url: 'get_categories.php' },
+                { name: 'Stats', url: 'admin/stats.php' },
+                { name: 'Category Stats', url: 'admin/get_category_stats.php' },
+                { name: 'Options', url: 'admin/get_options_by_category.php?category_id=0&page=1&limit=5' }
+            ];
+
+            let html = '';
+
+            for (const test of tests) {
+                try {
+                    const response = await fetch(`${API_BASE}/${test.url}`);
+                    const data = await response.json();
+
+                    html += `<p class="success">✅ ${test.name}: OK (${response.status})</p>`;
+                } catch (error) {
+                    html += `<p class="error">❌ ${test.name}: ${error.message}</p>`;
+                }
+            }
+
+            result.innerHTML = html;
+        }
+
+        // Auto-check database on load
+        async function checkDatabase() {
+            const status = document.getElementById('db-status');
+
+            try {
+                const response = await fetch(`${API_BASE}/get_categories.php`);
+                const data = await response.json();
+
+                if (Array.isArray(data)) {
+                    status.innerHTML = `
+                        <p class="success">✅ Database Connected</p>
+                        <p>Categories: ${data.length}</p>
+                    `;
+                } else {
+                    status.innerHTML = `<p class="error">❌ Unexpected response format</p>`;
+                }
+            } catch (error) {
+                status.innerHTML = `<p class="error">❌ Cannot connect: ${error.message}</p>`;
+            }
+        }
+
+        // Run on load
+        checkDatabase();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Decision Helper - Sederhanakan Pilihan Anda</title>
+
+    <!-- Tailwind & Fonts -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8cee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* Custom Smooth Scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Floating Animation for Hero Image */
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .float-anim {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Gradient Text */
+        .text-gradient {
+            background: linear-gradient(135deg, #2b8cee 0%, #1a5c9e 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* ==========================
+           MODAL ANIMATIONS & STYLES
+           ========================== */
+
+        /* Animated Background Blobs */
+        .blob {
+            position: fixed;
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.5;
+            border-radius: 50%;
+            animation: blob-float 20s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes blob-float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            33% {
+                transform: translate(10%, -10%) scale(1.1);
+            }
+
+            66% {
+                transform: translate(-5%, 15%) scale(0.9);
+            }
+
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+        }
+
+        /* Premium Glass Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .dark .glass-card {
+            background: rgba(16, 25, 34, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 255, 255, 0.6);
+            border-color: rgba(43, 140, 238, 0.4);
+            box-shadow: 0 20px 40px -10px rgba(43, 140, 238, 0.2);
+        }
+
+        .dark .glass-card:hover {
+            background: rgba(16, 25, 34, 0.6);
+            border-color: rgba(43, 140, 238, 0.3);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Reference Style: Glassmorphism Modal */
+        .glass-modal {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .dark .glass-modal {
+            background: rgba(16, 25, 34, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-overlay {
+            transition: opacity 0.4s ease-in-out;
+            opacity: 0;
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.4);
+            /* Dark overlay */
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-container {
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+            transform: scale(0.95);
+            opacity: 0;
+        }
+
+        .modal-container.active {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        /* 3D FLIP CONTAINER LOGIC */
+        .perspective-container {
+            perspective: 2000px;
+            width: 100%;
+            position: relative;
+            transition: height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .flipper {
+            position: relative;
+            width: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .flipped .flipper {
+            transform: rotateY(180deg);
+        }
+
+        /* Front & Back Faces */
+        .auth-card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            background: transparent;
+            padding: 2.5rem 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .auth-card {
+                padding: 3.5rem 3rem;
+            }
+        }
+
+        /* Front: Login */
+        #login-box {
+            z-index: 2;
+            transform: rotateY(0deg);
+        }
+
+        /* Back: Register */
+        #register-box {
+            transform: rotateY(180deg);
+        }
+
+        /* INPUT STYLING FROM REFERENCE */
+        .input-ref {
+            width: 100%;
+            height: 3rem;
+            /* h-12 */
+            padding-left: 1rem;
+            padding-right: 1rem;
+            border-radius: 0.5rem;
+            /* rounded-lg */
+            border-width: 1px;
+            border-color: #dbe0e6;
+            background-color: rgba(255, 255, 255, 0.5);
+            color: #111418;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .dark .input-ref {
+            border-color: #374151;
+            background-color: rgba(17, 24, 39, 0.5);
+            color: white;
+        }
+
+        .input-ref:focus {
+            --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+            --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+            box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+            --tw-ring-color: #2b8cee;
+            /* Primary */
+            border-color: transparent;
+        }
+    </style>
+
+    <!-- AUTH LOGIC -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const session = localStorage.getItem('user_session');
+            if (session) {
+                try {
+                    const user = JSON.parse(session);
+                    if (user && user.id) {
+                        window.location.href = 'frontend/home.html';
+                    }
+                } catch (e) {
+                    localStorage.removeItem('user_session');
+                }
+            }
+        });
+    </script>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark font-display text-[#111418] dark:text-gray-100 transition-colors duration-300 relative">
+
+    <!-- Ambient Background -->
+    <div class="blob top-0 left-0 w-96 h-96 bg-blue-400 translate-x-[-30%] translate-y-[-30%]"></div>
+    <div class="blob top-1/2 left-1/2 w-80 h-80 bg-purple-400 translate-x-[-50%] translate-y-[-50%]"></div>
+    <div class="blob bottom-0 right-0 w-96 h-96 bg-indigo-400 translate-x-[30%] translate-y-[30%]"></div>
+
+    <!-- AUTH MODAL OVERLAY -->
+    <div id="auth-modal" class="modal-overlay fixed inset-0 z-[100] flex items-center justify-center p-4">
+
+        <!-- Modal Container (GLASSMORPHISM) -->
+        <!-- Max Width matched to reference max-w-[480px] -->
+        <div id="modal-content"
+            class="modal-container glass-modal w-full max-w-[480px] rounded-xl overflow-hidden relative">
+
+            <!-- Close Button -->
+            <button onclick="closeModal()"
+                class="absolute top-4 right-4 p-2 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors z-50 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">
+                <span class="material-symbols-outlined text-xl">close</span>
+            </button>
+
+            <!-- 3D Wrapper -->
+            <div class="perspective-container" id="perspective-wrapper">
+                <div class="flipper">
+
+                    <!-- LOGIN FORM (Front) -->
+                    <div id="login-box" class="auth-card">
+                        <div class="flex flex-col gap-2 text-center mb-8">
+                            <div
+                                class="mx-auto size-14 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-4 rotate-3 shadow-lg shadow-primary/20">
+                                <span class="material-symbols-outlined text-4xl">verified_user</span>
+                            </div>
+                            <h2 class="text-slate-900 dark:text-white text-3xl font-black tracking-tight">Welcome Back
+                            </h2>
+                            <p class="text-slate-500 dark:text-gray-400 text-sm font-medium leading-relaxed px-4">Log in
+                                to your Decision Helper account</p>
+                        </div>
+
+                        <form onsubmit="handleLogin(event)" class="flex flex-col gap-6">
+                            <!-- Email -->
+                            <div class="flex flex-col gap-2">
+                                <label
+                                    class="text-slate-900 dark:text-white text-xs font-black uppercase tracking-widest ml-1 opacity-70">Email
+                                    Address</label>
+                                <div class="relative">
+                                    <input type="email" id="login-email" required class="input-ref"
+                                        placeholder="name@company.com">
+                                </div>
+                            </div>
+
+                            <!-- Password -->
+                            <div class="flex flex-col gap-2">
+                                <label
+                                    class="text-slate-900 dark:text-white text-xs font-black uppercase tracking-widest ml-1 opacity-70">Password</label>
+                                <div class="relative">
+                                    <input type="password" id="login-password" required class="input-ref"
+                                        placeholder="••••••••">
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between px-1">
+                                <label class="flex items-center gap-2 cursor-pointer group">
+                                    <input
+                                        class="size-4 rounded border-gray-300 dark:border-gray-700 text-primary focus:ring-primary bg-white/50 dark:bg-gray-900/50 transition-all"
+                                        type="checkbox">
+                                    <span
+                                        class="text-sm text-slate-500 dark:text-gray-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors font-semibold">Remember
+                                        me</span>
+                                </label>
+                                <a href="#"
+                                    class="text-sm font-bold text-primary hover:underline underline-offset-4">Forgot
+                                    Password?</a>
+                            </div>
+
+                            <button type="submit" id="btn-login"
+                                class="w-full h-14 bg-gradient-to-r from-primary to-[#1a73e8] hover:opacity-90 text-white font-bold rounded-xl shadow-xl shadow-primary/30 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                                <span>Masuk</span>
+                                <span class="material-symbols-outlined text-xl">login</span>
+                            </button>
+                        </form>
+
+                        <!-- Social / Divider -->
+                        <div class="flex items-center gap-4 py-8">
+                            <div class="h-px grow bg-slate-100 dark:bg-gray-800"></div>
+                            <span class="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">ATAU</span>
+                            <div class="h-px grow bg-slate-100 dark:bg-gray-800"></div>
+                        </div>
+
+                        <button onclick="switchMode('register')"
+                            class="w-full h-14 flex items-center justify-center gap-3 bg-white/50 dark:bg-gray-900/50 border border-slate-200 dark:border-gray-800 rounded-xl text-slate-900 dark:text-white font-bold hover:bg-white dark:hover:bg-gray-800 transition-all shadow-sm">
+                            Buat Akun Baru
+                        </button>
+                    </div>
+
+                    <!-- REGISTER FORM (Back) -->
+                    <div id="register-box" class="auth-card">
+                        <div class="flex flex-col gap-2 text-center mb-8">
+                            <div
+                                class="mx-auto size-14 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mb-4 -rotate-3 shadow-lg shadow-primary/20">
+                                <span class="material-symbols-outlined text-4xl">person_add</span>
+                            </div>
+                            <h2 class="text-slate-900 dark:text-white text-3xl font-black tracking-tight">Create Account
+                            </h2>
+                            <p class="text-slate-500 dark:text-gray-400 text-sm font-medium leading-relaxed px-4">Join
+                                Decision Helper today</p>
+                        </div>
+
+                        <form onsubmit="handleRegister(event)" class="flex flex-col gap-5">
+                            <!-- Name -->
+                            <div class="flex flex-col gap-2">
+                                <label
+                                    class="text-slate-900 dark:text-white text-xs font-black uppercase tracking-widest ml-1 opacity-70">Nama
+                                    Lengkap</label>
+                                <div class="relative">
+                                    <input type="text" id="reg-name" required class="input-ref" placeholder="Nama Anda">
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="flex flex-col gap-2">
+                                <label
+                                    class="text-slate-900 dark:text-white text-xs font-black uppercase tracking-widest ml-1 opacity-70">Alamat
+                                    Email</label>
+                                <div class="relative">
+                                    <input type="email" id="reg-email" required class="input-ref"
+                                        placeholder="email@example.com">
+                                </div>
+                            </div>
+
+                            <!-- Password Grid -->
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="flex flex-col gap-2">
+                                    <label
+                                        class="text-slate-900 dark:text-white text-xs font-black uppercase tracking-widest ml-1 opacity-70">Password</label>
+                                    <div class="relative">
+                                        <input type="password" id="reg-password" required class="input-ref"
+                                            placeholder="••••••••">
+                                    </div>
+                                </div>
+                                <div class="flex flex-col gap-2">
+                                    <label
+                                        class="text-slate-900 dark:text-white text-xs font-black uppercase tracking-widest ml-1 opacity-70">Konfirmasi</label>
+                                    <div class="relative">
+                                        <input type="password" id="reg-password-confirm" class="input-ref"
+                                            placeholder="••••••••">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center px-1 mt-2">
+                                <label class="flex items-center gap-3 cursor-pointer group">
+                                    <input type="checkbox" required
+                                        class="size-5 rounded border-gray-300 dark:border-gray-700 text-primary focus:ring-primary bg-white/50 dark:bg-gray-900/50 transition-all">
+                                    <span
+                                        class="text-sm text-slate-500 dark:text-gray-400 font-medium leading-tight">Saya
+                                        setuju dengan <a href="#" class="text-primary font-bold hover:underline">Syarat
+                                            & Ketentuan</a></span>
+                                </label>
+                            </div>
+
+                            <button type="submit" id="btn-register"
+                                class="w-full h-14 bg-gradient-to-r from-primary to-[#1a73e8] hover:opacity-90 text-white font-bold rounded-xl shadow-xl shadow-primary/30 transition-all active:scale-[0.98] flex items-center justify-center gap-2 mt-4">
+                                Daftar Sekarang
+                            </button>
+                        </form>
+
+                        <div class="mt-8 text-center">
+                            <p class="text-slate-500 dark:text-gray-400 text-sm font-medium">
+                                Sudah punya akun?
+                                <button onclick="switchMode('login')"
+                                    class="text-primary font-black hover:underline underline-offset-4 ml-1">
+                                    Login di sini
+                                </button>
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT (EXISTING) -->
+    <div class="relative flex h-auto min-h-screen w-full flex-col overflow-x-hidden">
+        <div class="layout-container flex h-full grow flex-col">
+
+            <!-- Header/Navigation -->
+            <header
+                class="flex items-center justify-between whitespace-nowrap border-b border-solid border-gray-200 dark:border-gray-800 px-6 md:px-20 py-4 bg-white/80 dark:bg-background-dark/80 backdrop-blur-md sticky top-0 z-50 transition-all duration-300"
+                data-aos="fade-down" data-aos-duration="800">
+                <div class="flex items-center gap-3 text-primary cursor-pointer" onclick="window.location.reload()">
+                    <div
+                        class="size-10 flex items-center justify-center bg-gradient-to-br from-primary to-blue-600 rounded-xl text-white shadow-lg shadow-primary/30">
+                        <span class="material-symbols-outlined text-2xl">account_tree</span>
+                    </div>
+                    <h2 class="text-[#111418] dark:text-white text-xl font-bold leading-tight tracking-[-0.015em]">
+                        Decision Helper</h2>
+                </div>
+                <div class="flex flex-1 justify-end gap-4 md:gap-8 items-center">
+                    <nav class="hidden md:flex items-center gap-8">
+                        <a class="text-[#111418] dark:text-gray-300 text-sm font-medium hover:text-primary transition-colors"
+                            href="#features">Fitur</a>
+                        <a class="text-[#111418] dark:text-gray-300 text-sm font-medium hover:text-primary transition-colors"
+                            href="#how-it-works">Cara Kerja</a>
+                    </nav>
+                    <div class="flex gap-2">
+                        <button onclick="openModal('login')"
+                            class="flex min-w-[100px] cursor-pointer items-center justify-center rounded-lg h-10 px-4 text-primary text-sm font-bold hover:bg-primary/10 transition-all">
+                            Masuk
+                        </button>
+                        <button onclick="openModal('register')"
+                            class="flex min-w-[120px] cursor-pointer items-center justify-center rounded-lg h-10 px-4 bg-primary text-white text-sm font-bold hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/30 transition-all shadow-sm">
+                            <span class="truncate">Daftar</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="flex-1">
+                <!-- Hero Section -->
+                <div class="px-6 md:px-20 py-12 md:py-24 max-w-[1200px] mx-auto">
+                    <div class="flex flex-col md:flex-row items-center gap-12 md:gap-16">
+                        <div class="flex flex-col gap-6 md:w-1/2" data-aos="fade-right" data-aos-duration="1000">
+                            <div
+                                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider w-fit border border-primary/20">
+                                <span class="material-symbols-outlined text-sm">colors_spark</span>
+                                <span>Solusi Cerdas Pengambil Keputusan</span>
+                            </div>
+                            <h1
+                                class="text-[#111418] dark:text-white text-4xl md:text-6xl font-black leading-tight tracking-[-0.033em]">
+                                Terlalu Banyak Pilihan? <span class="text-gradient">Kami Sederhanakan.</span>
+                            </h1>
+                            <p
+                                class="text-gray-600 dark:text-gray-400 text-lg md:text-xl font-normal leading-relaxed max-w-[500px]">
+                                Gunakan metode <strong>Weighted Product (WP)</strong> untuk mendapatkan rekomendasi
+                                objektif berdasarkan prioritas Anda dalam hitungan detik.
+                            </p>
+                            <div class="flex flex-wrap gap-4 pt-2">
+                                <button onclick="openModal('login')"
+                                    class="flex min-w-[200px] cursor-pointer items-center justify-center rounded-xl h-14 px-8 bg-primary text-white text-base font-bold hover:scale-[1.05] active:scale-[0.98] transition-all shadow-lg shadow-primary/30">
+                                    <span class="truncate">Mulai Sekarang</span>
+                                </button>
+                                <a href="#how-it-works"
+                                    class="flex items-center gap-2 px-6 h-14 text-[#111418] dark:text-white text-base font-bold hover:text-primary transition-colors group">
+                                    <span>Pelajari Lebih Lanjut</span>
+                                    <span
+                                        class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="w-full md:w-1/2 relative group" data-aos="fade-left" data-aos-duration="1200">
+                            <div
+                                class="absolute inset-0 bg-gradient-to-tr from-primary/30 to-blue-400/30 rounded-full blur-3xl opacity-50 group-hover:opacity-70 transition-all duration-500 float-anim">
+                            </div>
+                            <div
+                                class="relative bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm p-4 rounded-3xl shadow-2xl border border-white/50 dark:border-gray-700 float-anim">
+                                <div
+                                    class="aspect-video bg-gray-100 dark:bg-gray-900 rounded-2xl overflow-hidden relative shadow-inner">
+                                    <!-- Interactive Demo Visual -->
+                                    <div class="absolute inset-0 flex items-center justify-center">
+                                        <div class="text-center p-6 w-full max-w-sm">
+                                            <div class="flex justify-between items-end mb-4 h-32 px-4 gap-2">
+                                                <div
+                                                    class="w-1/3 bg-gray-300 dark:bg-gray-700 rounded-t-lg h-[40%] animate-pulse">
+                                                </div>
+                                                <div
+                                                    class="w-1/3 bg-primary rounded-t-lg h-[80%] shadow-lg shadow-primary/50 relative">
+                                                    <div
+                                                        class="absolute -top-8 left-1/2 -translate-x-1/2 bg-white dark:bg-gray-800 px-2 py-1 rounded text-xs font-bold text-primary shadow">
+                                                        Winner!</div>
+                                                </div>
+                                                <div class="w-1/3 bg-gray-300 dark:bg-gray-700 rounded-t-lg h-[60%] animate-pulse"
+                                                    style="animation-delay: 0.2s"></div>
+                                            </div>
+                                            <div class="h-2 bg-gray-200 dark:bg-gray-700 rounded-full w-full mb-2">
+                                            </div>
+                                            <div class="h-2 bg-gray-200 dark:bg-gray-700 rounded-full w-2/3 mx-auto">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Section -->
+                <div class="border-y border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900/50">
+                    <div class="px-6 md:px-20 py-12 max-w-[1200px] mx-auto">
+                        <div
+                            class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-x divide-gray-100 dark:divide-gray-800">
+                            <div data-aos="fade-up" data-aos-delay="0">
+                                <h3 class="text-3xl md:text-4xl font-black text-primary mb-1">WP</h3>
+                                <p class="text-sm text-gray-500 font-medium">Metode Ilmiah</p>
+                            </div>
+                            <div data-aos="fade-up" data-aos-delay="100">
+                                <h3 class="text-3xl md:text-4xl font-black text-[#111418] dark:text-white mb-1">100%
+                                </h3>
+                                <p class="text-sm text-gray-500 font-medium">Objektif</p>
+                            </div>
+                            <div data-aos="fade-up" data-aos-delay="200">
+                                <h3 class="text-3xl md:text-4xl font-black text-[#111418] dark:text-white mb-1">&lt; 1m
+                                </h3>
+                                <p class="text-sm text-gray-500 font-medium">Waktu Proses</p>
+                            </div>
+                            <div data-aos="fade-up" data-aos-delay="300">
+                                <h3 class="text-3xl md:text-4xl font-black text-[#111418] dark:text-white mb-1">Free
+                                </h3>
+                                <p class="text-sm text-gray-500 font-medium">Akses Penuh</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Features Section -->
+                <div id="features" class="bg-white dark:bg-gray-900/50 py-24 relative overflow-hidden">
+                    <!-- Background blobs -->
+                    <div
+                        class="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2">
+                    </div>
+                    <div
+                        class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-400/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2">
+                    </div>
+
+                    <div class="px-6 md:px-20 max-w-[1200px] mx-auto relative z-10">
+                        <div class="flex flex-col gap-4 text-center mb-16" data-aos="fade-up">
+                            <h2 class="text-[#111418] dark:text-white text-3xl md:text-4xl font-bold tracking-tight">
+                                Mengapa Memilih Decision Helper?
+                            </h2>
+                            <p class="text-gray-600 dark:text-gray-400 text-lg max-w-[700px] mx-auto">
+                                Kami menggunakan sistem pendukung keputusan (SPK) dengan metode Weighted Product untuk
+                                hasil yang akurat.
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <!-- Feature 1 -->
+                            <div class="flex flex-col gap-6 p-8 rounded-2xl glass-card group" data-aos="fade-up"
+                                data-aos-delay="0">
+                                <div
+                                    class="w-14 h-14 flex items-center justify-center rounded-2xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                                    <span class="material-symbols-outlined text-3xl">bolt</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-[#111418] dark:text-white text-xl font-bold mb-3">Cepat & Otomatis
+                                    </h3>
+                                    <p class="text-gray-600 dark:text-gray-400 text-base leading-relaxed">
+                                        Tidak perlu hitung manual. Masukkan kriteria, beri bobot, dan biarkan sistem
+                                        kami yang bekerja.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Feature 2 -->
+                            <div class="flex flex-col gap-6 p-8 rounded-2xl glass-card group" data-aos="fade-up"
+                                data-aos-delay="100">
+                                <div
+                                    class="w-14 h-14 flex items-center justify-center rounded-2xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                                    <span class="material-symbols-outlined text-3xl">psychology</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-[#111418] dark:text-white text-xl font-bold mb-3">Data Driven</h3>
+                                    <p class="text-gray-600 dark:text-gray-400 text-base leading-relaxed">
+                                        Keputusan diambil berdasarkan data dan bobot prioritas Anda, bukan sekadar
+                                        firasat atau emosi.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Feature 3 -->
+                            <div class="flex flex-col gap-6 p-8 rounded-2xl glass-card group" data-aos="fade-up"
+                                data-aos-delay="200">
+                                <div
+                                    class="w-14 h-14 flex items-center justify-center rounded-2xl bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                                    <span class="material-symbols-outlined text-3xl">query_stats</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-[#111418] dark:text-white text-xl font-bold mb-3">Visualisasi Data
+                                    </h3>
+                                    <p class="text-gray-600 dark:text-gray-400 text-base leading-relaxed">
+                                        Lihat perbandingan hasil dalam bentuk grafik interaktif dan penjelasan yang
+                                        mudah dipahami.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Final CTA Section -->
+                <div class="px-6 md:px-20 py-24 max-w-[1200px] mx-auto text-center" data-aos="zoom-in">
+                    <div
+                        class="bg-gradient-to-br from-[#101922] to-[#1a2c3d] dark:from-primary/10 dark:to-primary/5 rounded-[2.5rem] p-12 md:p-20 border border-gray-800 dark:border-primary/10 relative overflow-hidden shadow-2xl">
+                        <!-- Decorative glow -->
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-primary/20 rounded-full blur-[100px]"></div>
+                        <div class="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/20 rounded-full blur-[100px]"></div>
+
+                        <div class="relative z-10">
+                            <h2
+                                class="text-white text-3xl md:text-5xl font-black mb-6 leading-tight max-w-[800px] mx-auto">
+                                Ragu Memilih? <br /> <span class="text-primary">Temukan Solusinya Sekarang.</span>
+                            </h2>
+                            <p class="text-gray-300 text-lg md:text-xl mb-12 max-w-[600px] mx-auto font-light">
+                                Jangan biarkan keraguan menghambatmu. Dapatkan rekomendasi terbaik hanya dalam 3 langkah
+                                mudah.
+                            </p>
+                            <div class="flex justify-center">
+                                <button onclick="openModal('login')"
+                                    class="flex min-w-[240px] cursor-pointer items-center justify-center rounded-xl h-16 px-10 bg-primary text-white text-lg font-bold hover:scale-[1.05] hover:shadow-xl hover:shadow-primary/40 active:scale-[0.98] transition-all">
+                                    <span>Mulai Secara Gratis</span>
+                                    <span class="material-symbols-outlined ml-2">arrow_forward</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Footer -->
+            <footer class="bg-white dark:bg-background-dark border-t border-gray-200 dark:border-gray-800 pt-16 pb-8">
+                <div class="px-6 md:px-20 max-w-[1200px] mx-auto">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                        <div class="col-span-1 md:col-span-1 flex flex-col gap-4">
+                            <div class="flex items-center gap-2 text-primary mb-2">
+                                <div class="size-8 flex items-center justify-center bg-primary rounded-lg text-white">
+                                    <span class="material-symbols-outlined text-xl">account_tree</span>
+                                </div>
+                                <span class="text-xl font-bold text-[#111418] dark:text-white">Decision Helper</span>
+                            </div>
+                            <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+                                Platform pendukung keputusan (SPK) modern untuk membantu Anda membuat pilihan yang lebih
+                                baik dan objektif.
+                            </p>
+                        </div>
+                        <div class="flex flex-col gap-4">
+                            <h4 class="font-bold text-[#111418] dark:text-white">Produk</h4>
+                            <a class="text-sm text-gray-500 hover:text-primary transition-colors" href="#">Fitur</a>
+                            <a class="text-sm text-gray-500 hover:text-primary transition-colors" href="#">Studi
+                                Kasus</a>
+                        </div>
+                        <div class="flex flex-col gap-4">
+                            <h4 class="font-bold text-[#111418] dark:text-white">Dukungan</h4>
+                            <a class="text-sm text-gray-500 hover:text-primary transition-colors" href="#">Panduan</a>
+                            <a class="text-sm text-gray-500 hover:text-primary transition-colors" href="#">Kontak</a>
+                        </div>
+                        <div class="flex flex-col gap-4">
+                            <h4 class="font-bold text-[#111418] dark:text-white">Legal</h4>
+                            <a class="text-sm text-gray-500 hover:text-primary transition-colors" href="#">Privacy
+                                Policy</a>
+                            <a class="text-sm text-gray-500 hover:text-primary transition-colors" href="#">Terms of
+                                Service</a>
+                        </div>
+                    </div>
+                    <div
+                        class="border-t border-gray-100 dark:border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                        <p class="text-sm text-gray-500 dark:text-gray-400">© 2026 Decision Helper. All rights reserved.
+                        </p>
+                        <div class="flex gap-6">
+                            <button
+                                class="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors font-medium p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+                                onclick="document.documentElement.classList.toggle('dark')">
+                                <span class="material-symbols-outlined text-sm">dark_mode</span>
+                                <span>Ganti Mode</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- MAIN APP & MODAL LOGIC -->
+    <script src="frontend/js/app.js"></script>
+
+    <script>
+        // AOS Init
+        AOS.init({
+            once: true,
+            offset: 50,
+            duration: 800,
+            easing: 'ease-out-cubic',
+        });
+
+        // ==========================
+        // MODAL LOGIC
+        // ==========================
+        const modal = document.getElementById('auth-modal');
+        const modalContent = document.getElementById('modal-content');
+
+        // Auto Height Adjustment Logic
+        function updateModalHeight(mode) {
+            const wrapper = document.getElementById('perspective-wrapper');
+            const targetId = mode === 'register' ? 'register-box' : 'login-box';
+            const targetEl = document.getElementById(targetId);
+
+            if (targetEl) {
+                // Get Height plus some breathing room
+                const h = targetEl.offsetHeight;
+                wrapper.style.height = h + 'px';
+            }
+        }
+
+        function openModal(mode = 'login') {
+            modal.classList.remove('hidden');
+            // Trigger Fade In Animation (Using existing logic rather than new CSS animation)
+            setTimeout(() => {
+                modal.classList.add('active');
+                modalContent.classList.add('active');
+            }, 10);
+
+            switchMode(mode);
+            // Initial Height Set
+            setTimeout(() => {
+                updateModalHeight(mode);
+            }, 50);
+        }
+
+        function closeModal() {
+            modalContent.classList.remove('active');
+            modal.classList.remove('active');
+
+            // Wait animation to finish before hiding
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                document.getElementById('modal-content').classList.remove('flipped');
+            }, 400);
+        }
+
+        function switchMode(mode) {
+            const container = document.getElementById('modal-content');
+            if (mode === 'register') {
+                container.classList.add('flipped');
+            } else {
+                container.classList.remove('flipped');
+            }
+            // Update height logic with delay to detect content size changes
+            setTimeout(() => updateModalHeight(mode), 10);
+        }
+
+        // Close on overlay click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        // Initialize as hidden
+        modal.classList.add('hidden');
+
+
+        // ==========================
+        // AUTH HANDLERS (AJAX)
+        // ==========================
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-login');
+            const originalText = btn.innerHTML;
+            btn.innerText = 'Log in...';
+            btn.disabled = true;
+
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                // Using existing app.js helper or fetch directly
+                const res = await fetch('backend/api/auth/login.php', {
+                    method: 'POST',
+                    body: JSON.stringify({ email, password }),
+                    headers: { 'Content-Type': 'application/json' }
+                }).then(r => r.json());
+
+                if (res && res.status === 'success') {
+                    // Success Animation before redirect
+                    btn.innerHTML = 'Success!';
+                    btn.classList.replace('from-primary', 'from-green-500');
+                    btn.classList.replace('to-[#1a73e8]', 'to-green-600');
+
+                    localStorage.setItem('user_session', JSON.stringify(res.user));
+
+                    setTimeout(() => {
+                        if (res.user.role === 'admin') {
+                            window.location.href = 'frontend/admin/dashboard.html';
+                        } else {
+                            window.location.href = 'frontend/home.html';
+                        }
+                    }, 800);
+                } else {
+                    alert(res.message || 'Login failed');
+                    resetBtn(btn, originalText);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Connection error');
+                resetBtn(btn, originalText);
+            }
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btn-register');
+            const originalText = btn.innerHTML;
+            btn.innerText = 'Creating...';
+            btn.disabled = true;
+
+            const full_name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-password-confirm').value;
+
+            if (password !== confirm && confirm !== "") {
+                alert('Passwords do not match!');
+                resetBtn(btn, originalText);
+                return;
+            }
+
+            try {
+                const res = await fetch('backend/api/auth/register.php', {
+                    method: 'POST',
+                    body: JSON.stringify({ full_name, email, password }),
+                    headers: { 'Content-Type': 'application/json' }
+                }).then(r => r.json());
+
+                if (res && res.status === 'success') {
+                    alert('Registration successful! Please login.');
+                    switchMode('login');
+                    // Auto fill login email
+                    const emailInput = document.getElementById('login-email');
+                    if (emailInput) emailInput.value = email;
+
+                    resetBtn(btn, originalText);
+                } else {
+                    alert(res.message || 'Registration failed');
+                    resetBtn(btn, originalText);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Connection error');
+                resetBtn(btn, originalText);
+            }
+        }
+
+        function resetBtn(btn, htmlContent) {
+            btn.innerHTML = htmlContent;
+            btn.disabled = false;
+            // Restore gradient
+            if (btn.classList.contains('from-green-500')) {
+                btn.classList.replace('from-green-500', 'from-primary');
+                btn.classList.replace('to-green-600', 'to-[#1a73e8]');
+            }
+        }
+    </script>
+</body>
+
+</html>

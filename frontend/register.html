@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Daftar | Decision Helper</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+        rel="stylesheet" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#3b82f6",
+                        "accent": "#8b5cf6",
+                    },
+                    fontFamily: {
+                        "sans": ["Plus Jakarta Sans", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+        }
+
+        /* Animated Background Blobs */
+        .blob {
+            position: fixed;
+            z-index: -1;
+            filter: blur(80px);
+            opacity: 0.5;
+            border-radius: 50%;
+            animation: blob-float 20s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes blob-float {
+            0% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            33% {
+                transform: translate(10%, -10%) scale(1.1);
+            }
+
+            66% {
+                transform: translate(-5%, 15%) scale(0.9);
+            }
+
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+        }
+
+        /* Glassmorphism */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        .dark .glass-panel {
+            background: rgba(17, 24, 39, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+
+<body
+    class="bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-white transition-colors duration-300 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Ambient Background -->
+    <div class="blob top-0 left-0 w-96 h-96 bg-blue-400 translate-x-[-30%] translate-y-[-30%]"></div>
+    <div class="blob top-1/2 left-1/2 w-80 h-80 bg-purple-400 translate-x-[-50%] translate-y-[-50%]"></div>
+    <div class="blob bottom-0 right-0 w-96 h-96 bg-indigo-400 translate-x-[30%] translate-y-[30%]"></div>
+
+    <div class="relative z-10 w-full max-w-md">
+        <div class="glass-panel p-8 md:p-10 rounded-3xl">
+            <div class="flex flex-col items-center text-center mb-8">
+                <div class="size-16 rounded-2xl bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center mb-4 shadow-lg shadow-primary/20 cursor-pointer"
+                    onclick="window.location.href='../index.html'">
+                    <span class="material-symbols-rounded text-white text-3xl">person_add</span>
+                </div>
+                <h1 class="text-3xl font-extrabold mb-2">Buat Akun 🚀</h1>
+                <p class="text-slate-500 dark:text-slate-400">Mulailah perjalanan keputusan Anda hari ini</p>
+            </div>
+
+            <form id="register-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold mb-1.5 ml-1">Nama Lengkap</label>
+                    <input type="text" id="full_name" required
+                        class="w-full px-4 py-3 rounded-xl bg-white/50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none"
+                        placeholder="John Doe">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-1.5 ml-1">Email</label>
+                    <input type="email" id="email" required
+                        class="w-full px-4 py-3 rounded-xl bg-white/50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none"
+                        placeholder="nama@email.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-1.5 ml-1">Password</label>
+                    <input type="password" id="password" required
+                        class="w-full px-4 py-3 rounded-xl bg-white/50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 focus:border-primary focus:ring-4 focus:ring-primary/10 transition-all outline-none"
+                        placeholder="••••••••">
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit"
+                        class="w-full py-4 rounded-xl bg-gradient-to-r from-primary to-blue-600 text-white font-bold shadow-lg shadow-primary/25 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all">
+                        Daftar Akun
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-8 text-center border-t border-slate-200 dark:border-slate-800 pt-6">
+                <p class="text-sm text-slate-500">
+                    Sudah punya akun?
+                    <a href="login.html" class="font-extrabold text-primary hover:underline ml-1">Masuk Saja</a>
+                </p>
+            </div>
+        </div>
+
+        <p class="text-center mt-6">
+            <a href="../index.html"
+                class="flex items-center justify-center gap-2 text-slate-500 hover:text-primary transition-colors font-bold text-sm">
+                <span class="material-symbols-rounded">arrow_back</span>
+                Kembali ke Beranda
+            </a>
+        </p>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const full_name = document.getElementById('full_name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerHTML;
+
+            btn.innerHTML = `
+                <div class="flex items-center justify-center gap-2">
+                    <div class="size-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    Mendaftarkan...
+                </div>
+            `;
+            btn.disabled = true;
+
+            try {
+                const res = await fetchAPI('auth/register.php', 'POST', { full_name, email, password });
+
+                if (res && res.status === 'success') {
+                    btn.innerHTML = 'Berhasil! Redirecting...';
+                    btn.classList.replace('from-primary', 'from-green-500');
+                    btn.classList.replace('to-blue-600', 'to-green-600');
+
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 1200);
+                } else {
+                    alert('😕 ' + (res ? res.message : 'Daftar gagal. Silakan coba lagi.'));
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            } catch (err) {
+                console.error(err);
+                alert('😕 Terjadi kesalahan koneksi.');
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+
+</html>

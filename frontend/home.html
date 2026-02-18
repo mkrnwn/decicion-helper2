@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html class="light" lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Dashboard - Decision Helper</title>
+
+    <!-- Tailwind & Fonts -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#2b8cee",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101922",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .card-hover:hover {
+            border-color: #2b8cee;
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px -5px rgba(43, 141, 238, 0.1), 0 8px 10px -6px rgba(43, 141, 238, 0.1);
+        }
+    </style>
+
+    <!-- Auth Check (Redirect if not logged in) -->
+    <script>
+        const session = localStorage.getItem('user_session');
+        if (!session) {
+            window.location.href = '../index.html'; // Redirect to landing page
+        }
+    </script>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark text-[#111418] dark:text-white min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- Top Navigation Bar -->
+    <header
+        class="w-full bg-white dark:bg-background-dark border-b border-solid border-[#f0f2f4] dark:border-gray-800 sticky top-0 z-50">
+        <div class="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="window.location.href='home.html'"
+                data-aos="fade-right">
+                <div class="text-primary size-8 flex items-center justify-center">
+                    <svg class="w-full h-full" fill="none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                        <path clip-rule="evenodd"
+                            d="M39.475 21.6262C40.358 21.4363 40.6863 21.5589 40.7581 21.5934C40.7876 21.655 40.8547 21.857 40.8082 22.3336C40.7408 23.0255 40.4502 24.0046 39.8572 25.2301C38.6799 27.6631 36.5085 30.6631 33.5858 33.5858C30.6631 36.5085 27.6632 38.6799 25.2301 39.8572C24.0046 40.4502 23.0255 40.7407 22.3336 40.8082C21.8571 40.8547 21.6551 40.7875 21.5934 40.7581C21.5589 40.6863 21.4363 40.358 21.6262 39.475C21.8562 38.4054 22.4689 36.9657 23.5038 35.2817C24.7575 33.2417 26.5497 30.9744 28.7621 28.762C30.9744 26.5497 33.2417 24.7574 35.2817 23.5037C36.9657 22.4689 38.4054 21.8562 39.475 21.6262ZM4.41189 29.2403L18.7597 43.5881C19.8813 44.7097 21.4027 44.9179 22.7217 44.7893C24.0585 44.659 25.5148 44.1631 26.9723 43.4579C29.9052 42.0387 33.2618 39.5667 36.4142 36.4142C39.5667 33.2618 42.0387 29.9052 43.4579 26.9723C44.1631 25.5148 44.659 24.0585 44.7893 22.7217C44.9179 21.4027 44.7097 19.8813 43.5881 18.7597L29.2403 4.41187C27.8527 3.02428 25.8765 3.02573 24.2861 3.36776C22.6081 3.72863 20.7334 4.58419 18.8396 5.74801C16.4978 7.18716 13.9881 9.18353 11.5858 11.5858C9.18354 13.988 7.18717 16.4978 5.74802 18.8396C4.58421 20.7334 3.72865 22.6081 3.36778 24.2861C3.02574 25.8765 3.02429 27.8527 4.41189 29.2403Z"
+                            fill="currentColor" fill-rule="evenodd"></path>
+                    </svg>
+                </div>
+                <h2 class="text-[#111418] dark:text-white text-xl font-bold tracking-tight">DecisionHelper</h2>
+            </div>
+
+            <div class="flex flex-1 justify-end gap-6 items-center" data-aos="fade-left">
+                <!-- User Profile & Action -->
+                <div class="flex items-center gap-4">
+                    <span id="user-greeting"
+                        class="text-sm font-medium text-[#111418] dark:text-white hidden md:block">Loading...</span>
+
+                    <button onclick="logout()"
+                        class="flex items-center gap-2 text-red-500 hover:text-red-600 transition-colors text-sm font-medium bg-red-50 dark:bg-red-900/10 px-3 py-1.5 rounded-lg">
+                        <span class="material-symbols-outlined text-base">logout</span>
+                        <span>Logout</span>
+                    </button>
+
+                    <button
+                        class="flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors font-medium p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
+                        onclick="document.documentElement.classList.toggle('dark')">
+                        <span class="material-symbols-outlined text-lg">dark_mode</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow flex flex-col items-center justify-start py-12 px-6">
+        <div class="w-full max-w-[960px] flex flex-col gap-10">
+            <!-- Progress Section -->
+            <div class="flex flex-col gap-3" data-aos="fade-down" data-aos-delay="100">
+                <div class="flex justify-between items-end">
+                    <div class="flex flex-col">
+                        <span class="text-primary font-bold text-xs uppercase tracking-widest mb-1">Mulai Keputusan
+                            Baru</span>
+                        <p class="text-[#111418] dark:text-white text-sm font-semibold">Langkah 1 dari 3</p>
+                    </div>
+                    <!--<p class="text-[#617589] dark:text-gray-400 text-sm">33% Complete</p>-->
+                </div>
+                <div class="h-2 w-full bg-gray-200 dark:bg-gray-800 rounded-full overflow-hidden">
+                    <div class="h-full bg-primary transition-all duration-500 rounded-full" style="width: 33%;"></div>
+                </div>
+            </div>
+
+            <!-- Hero/Intro Section -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6" data-aos="fade-up"
+                data-aos-delay="200">
+                <div class="flex flex-col gap-2 max-w-xl">
+                    <h1
+                        class="text-[#111418] dark:text-white text-3xl md:text-4xl font-black leading-tight tracking-tight">
+                        Kamu Sedang Ingin Menentukan Apa?
+                    </h1>
+                    <p class="text-[#617589] dark:text-gray-400 text-lg">
+                        Pilih kategori di bawah ini untuk memulai pencarian rekomendasi terbaik yang sesuai dengan
+                        preferensimu.
+                    </p>
+                </div>
+
+                <div class="flex gap-3">
+                    <a href="history.html"
+                        class="flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-primary dark:hover:border-primary rounded-lg text-sm font-semibold transition-all shadow-sm group">
+                        <span class="material-symbols-outlined text-primary text-xl">history</span>
+                        <span>Riwayat Keputusan</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Category Grid (Dynamic) -->
+            <div id="category-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Loading State -->
+                <div class="col-span-full flex justify-center py-12">
+                    <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
+                </div>
+            </div>
+
+            <!-- Feedback Banner -->
+            <div class="mt-8 p-8 bg-blue-50 dark:bg-primary/5 rounded-3xl flex flex-col md:flex-row items-center justify-between gap-6 border border-blue-100 dark:border-primary/10"
+                data-aos="zoom-in" data-aos-delay="400">
+                <div class="flex items-center gap-4">
+                    <div class="p-3 bg-white dark:bg-slate-800 rounded-2xl text-primary shadow-sm">
+                        <span class="material-symbols-outlined text-2xl">campaign</span>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-[#111418] dark:text-white">Ada Ide atau Kategori Baru?</h4>
+                        <p class="text-sm text-[#617589] dark:text-gray-400">Punya ide fitur atau butuh kategori khusus?
+                            Laporkan langsung ke Admin!</p>
+                    </div>
+                </div>
+                <button
+                    class="whitespace-nowrap px-8 py-3 bg-primary hover:bg-primary/90 text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all flex items-center gap-2"
+                    onclick="openFeedbackModal()">
+                    <span class="material-symbols-outlined text-lg">edit_note</span>
+                    Sampaikan Ide
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Feedback Modal -->
+    <div id="feedback-modal"
+        class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+        <div
+            class="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl overflow-hidden animate-pop-in">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold">Kirim Ide/Saran 💡</h3>
+                    <button onclick="closeFeedbackModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                        <span class="material-symbols-outlined">close</span>
+                    </button>
+                </div>
+                <p class="text-slate-500 dark:text-slate-400 text-sm mb-6">
+                    Apa yang ingin Anda sampaikan? Admin akan melihat saran Anda untuk pengembangan aplikasi
+                    selanjutnya.
+                </p>
+                <textarea id="feedback-message"
+                    class="w-full p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 focus:ring-4 focus:ring-primary/10 transition-all outline-none mb-6 min-h-[120px]"
+                    placeholder="Ketik ide atau permintaan kategori di sini..."></textarea>
+                <button onclick="submitFeedback()" id="btn-submit-feedback"
+                    class="w-full py-4 bg-primary text-white font-bold rounded-xl hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all">
+                    Kirim Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-[#f0f2f4] dark:border-gray-800 bg-white dark:bg-background-dark py-12 px-6">
+        <div class="max-w-[1200px] mx-auto flex flex-col gap-10">
+            <div class="flex flex-col items-center gap-6">
+                <p class="text-[#617589] dark:text-gray-400 text-sm">© 2026 Decision Helper. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="js/app.js"></script>
+    <script>
+        AOS.init({ once: true, offset: 30, duration: 800 });
+
+        // Logic to Load User & Categories
+        document.addEventListener('DOMContentLoaded', async () => {
+            // User Greeting
+            const session = JSON.parse(localStorage.getItem('user_session'));
+            if (session) {
+                document.getElementById('user-greeting').innerText = `Hai, ${session.name || 'User'}`;
+            }
+
+            // Load Categories
+            const grid = document.getElementById('category-grid');
+            try {
+                const categories = await fetchAPI('get_categories.php');
+
+                if (categories && categories.length > 0) {
+                    let html = categories.map((cat, index) => {
+                        // Icons mapping based on category names
+                        let icon = 'category';
+                        const lower = cat.name.toLowerCase();
+                        if (lower.includes('rumah') || lower.includes('tinggal') || lower.includes('kost')) icon = 'home';
+                        else if (lower.includes('laptop')) icon = 'laptop';
+                        else if (lower.includes('smartphone') || lower.includes('hp') || lower.includes('ponsel')) icon = 'smartphone';
+                        else if (lower.includes('jasa') || lower.includes('service')) icon = 'home_repair_service';
+                        else if (lower.includes('makanan') || lower.includes('kuliner')) icon = 'restaurant';
+                        else if (lower.includes('sekolah') || lower.includes('pendidikan')) icon = 'school';
+
+                        return `
+                        <div onclick="selectCategory(${cat.id}, '${cat.name}')" 
+                             class="group card-hover cursor-pointer flex flex-col bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl p-6 transition-all duration-300" 
+                             data-aos="fade-up" data-aos-delay="${index * 100}">
+                            
+                            <div class="size-14 rounded-xl bg-primary/10 dark:bg-primary/20 flex items-center justify-center mb-6 transition-colors group-hover:bg-primary group-hover:text-white text-primary">
+                                <span class="material-symbols-outlined text-3xl">${icon}</span>
+                            </div>
+                            
+                            <div class="flex flex-col flex-grow">
+                                <h3 class="text-[#111418] dark:text-white text-lg font-bold mb-2">${cat.name}</h3>
+                                <p class="text-[#617589] dark:text-gray-400 text-sm leading-relaxed mb-6 line-clamp-2">${cat.description || 'Pilih kategori ini untuk mulai menentukan pilihan terbaik.'}</p>
+                            </div>
+                            
+                            <div class="flex items-center text-primary text-sm font-bold opacity-0 transition-opacity group-hover:opacity-100">
+                                Pilih Kategori <span class="material-symbols-outlined ml-1 text-base">arrow_forward</span>
+                            </div>
+                        </div>
+                        `;
+                    }).join('');
+
+                    // Add Search Placeholder Card
+                    html += `
+                        <div onclick="searchOtherFeatures()" 
+                             class="group card-hover cursor-pointer flex flex-col bg-slate-100/50 dark:bg-slate-800/30 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-6 transition-all duration-300" 
+                             data-aos="fade-up" data-aos-delay="${categories.length * 100}">
+                            
+                            <div class="size-14 rounded-xl bg-slate-200 dark:bg-slate-700 flex items-center justify-center mb-6 transition-colors group-hover:bg-primary group-hover:text-white text-slate-500">
+                                <span class="material-symbols-outlined text-3xl">search</span>
+                            </div>
+                            
+                            <div class="flex flex-col flex-grow">
+                                <h3 class="text-slate-400 dark:text-slate-500 text-lg font-bold mb-2">Cari Fitur Lain</h3>
+                                <p class="text-slate-400 dark:text-slate-600 text-sm leading-relaxed mb-6">Mencari kategori keputusan yang tidak ada di atas?</p>
+                            </div>
+                        </div>
+                    `;
+                    grid.innerHTML = html;
+                } else {
+                    grid.innerHTML = '<div class="col-span-full text-center py-10 text-gray-500">Belum ada kategori yang tersedia.</div>';
+                }
+            } catch (error) {
+                console.error('Error loading categories:', error);
+                grid.innerHTML = '<div class="col-span-full text-center py-10"><p class="text-red-500 mb-2">😕 Hmm, ada yang tidak beres...</p><p class="text-sm text-slate-500">Coba refresh halaman atau hubungi admin jika masalah berlanjut.</p></div>';
+            }
+        });
+
+        function selectCategory(id, name) {
+            localStorage.setItem('selectedCategory', JSON.stringify({ id, name }));
+            window.location.href = 'wizard.html';
+        }
+
+        function searchOtherFeatures() {
+            alert("🚀 Fitur akan segera hadir! Kami sedang mengembangkan sistem pencarian yang lebih cerdas untuk kategori baru.");
+        }
+
+        function openFeedbackModal() {
+            document.getElementById('feedback-modal').classList.remove('hidden');
+            document.getElementById('feedback-modal').classList.add('flex');
+        }
+
+        function closeFeedbackModal() {
+            document.getElementById('feedback-modal').classList.add('hidden');
+            document.getElementById('feedback-modal').classList.remove('flex');
+            document.getElementById('feedback-message').value = '';
+        }
+
+        async function submitFeedback() {
+            const message = document.getElementById('feedback-message').value;
+            const session = JSON.parse(localStorage.getItem('user_session'));
+            const btn = document.getElementById('btn-submit-feedback');
+
+            if (!message.trim()) {
+                alert('Tolong ketikkan ide atau saran Anda.');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = 'Mengirim...';
+
+            const res = await fetchAPI('submit_feedback.php', 'POST', {
+                user_id: session?.id || 1,
+                message: message
+            });
+
+            if (res && res.success) {
+                alert('💡 Terima kasih! Ide Anda telah terkirim kepada Admin.');
+                closeFeedbackModal();
+            } else {
+                alert('😕 Gagal mengirim ide. Silakan coba sesaat lagi.');
+            }
+            btn.disabled = false;
+            btn.innerText = 'Kirim Sekarang';
+        }
+
+        function logout() {
+            localStorage.removeItem('user_session');
+            window.location.href = '../index.html';
+        }
+
+        // Onboarding for first-time users
+        function closeOnboarding() {
+            document.getElementById('onboarding-overlay').classList.add('hidden');
+            localStorage.setItem('hasSeenOnboarding', 'true');
+        }
+
+        // Show onboarding if first visit
+        document.addEventListener('DOMContentLoaded', () => {
+            const hasSeenOnboarding = localStorage.getItem('hasSeenOnboarding');
+            if (!hasSeenOnboarding) {
+                setTimeout(() => {
+                    document.getElementById('onboarding-overlay').classList.remove('hidden');
+                }, 500);
+            }
+        });
+    </script>
+</body>
+
+</html>

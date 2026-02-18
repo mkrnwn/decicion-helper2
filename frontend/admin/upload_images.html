@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Images - Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 6px;
+        }
+
+        .section h3 {
+            color: #444;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="file"],
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        input[type="file"] {
+            padding: 8px;
+        }
+
+        .file-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .preview-item {
+            position: relative;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            overflow: hidden;
+            aspect-ratio: 1;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-item.primary {
+            border-color: #4CAF50;
+            border-width: 3px;
+        }
+
+        .preview-item .badge {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: #4CAF50;
+            color: white;
+            padding: 3px 8px;
+            font-size: 11px;
+            border-radius: 3px;
+        }
+
+        .preview-item .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #f44336;
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .url-list {
+            margin-top: 10px;
+        }
+
+        .url-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .url-item input {
+            flex: 1;
+        }
+
+        .url-item button {
+            padding: 10px 15px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #45a049;
+        }
+
+        .btn-secondary {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #0b7dda;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .progress {
+            width: 100%;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #4CAF50;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .existing-images {
+            margin-top: 20px;
+        }
+
+        .existing-images h3 {
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📸 Upload Images</h1>
+        <p class="subtitle">Upload multiple images for option</p>
+
+        <!-- Option Selector -->
+        <div class="section">
+            <label for="option-select">Select Option:</label>
+            <select id="option-select">
+                <option value="">Loading options...</option>
+            </select>
+        </div>
+
+        <!-- File Upload Section -->
+        <div class="section">
+            <h3>📁 Upload Files</h3>
+            <label for="file-input">Select Images (Max 5MB each)</label>
+            <input type="file" id="file-input" multiple accept="image/jpeg,image/png,image/webp,image/gif">
+            <p class="file-info">Allowed: JPG, PNG, WEBP, GIF | Max size: 5MB per file</p>
+            <div id="file-preview" class="preview-container"></div>
+        </div>
+
+        <!-- URL Upload Section -->
+        <div class="section">
+            <h3>🔗 Add Image URLs</h3>
+            <div class="url-list" id="url-list">
+                <div class="url-item">
+                    <input type="text" placeholder="https://example.com/image.jpg" class="url-input">
+                    <button onclick="removeUrlInput(this)">Remove</button>
+                </div>
+            </div>
+            <button class="btn btn-secondary" onclick="addUrlInput()">+ Add Another URL</button>
+        </div>
+
+        <!-- Primary Image Selector -->
+        <div class="section">
+            <label for="primary-select">Set as Primary Image:</label>
+            <select id="primary-select">
+                <option value="0">First uploaded image</option>
+            </select>
+        </div>
+
+        <!-- Upload Button -->
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="uploadImages()">Upload Images</button>
+            <button class="btn btn-secondary" onclick="window.location.href='dashboard.html'">Back to Dashboard</button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress" id="progress">
+            <div class="progress-bar" id="progress-bar">0%</div>
+        </div>
+
+        <!-- Message -->
+        <div class="message" id="message"></div>
+
+        <!-- Existing Images -->
+        <div class="existing-images" id="existing-images" style="display:none;">
+            <h3>Current Images</h3>
+            <div id="current-images" class="preview-container"></div>
+        </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        let selectedFiles = [];
+
+        // Load options on page load
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('Loading options for upload page...');
+            await loadOptions();
+
+            // Load existing images when option changes
+            document.getElementById('option-select').addEventListener('change', loadExistingImages);
+        });
+
+        async function loadOptions() {
+            try {
+                // Use fetchAPI helper from app.js
+                const categories = await fetchAPI('get_categories.php');
+                if (!categories || !Array.isArray(categories)) {
+                    console.error('Failed to load categories');
+                    const select = document.getElementById('option-select');
+                    select.innerHTML = '<option value="">Error loading categories</option>';
+                    return;
+                }
+
+                const select = document.getElementById('option-select');
+                select.innerHTML = '<option value="">-- Select an option --</option>';
+
+                // Load options for each category
+                for (const cat of categories) {
+                    const optData = await fetchAPI(`admin/get_options_by_category.php?category_id=${cat.id}&page=1&limit=100`);
+
+                    if (optData && optData.success && optData.data.length > 0) {
+                        const optgroup = document.createElement('optgroup');
+                        optgroup.label = cat.name;
+
+                        optData.data.forEach(opt => {
+                            const option = document.createElement('option');
+                            option.value = opt.id;
+                            option.textContent = `${opt.name} (${opt.brand || 'No brand'})`;
+                            optgroup.appendChild(option);
+                        });
+
+                        select.appendChild(optgroup);
+                    }
+                }
+
+                // If no options loaded at all
+                if (select.options.length <= 1) {
+                    select.innerHTML = '<option value="">Tidak ada opsi tersedia</option>';
+                }
+
+            } catch (error) {
+                console.error('Error loading options:', error);
+                showMessage('Error loading options', 'error');
+                const select = document.getElementById('option-select');
+                select.innerHTML = '<option value="">Error loading options</option>';
+            }
+        }
+
+        async function loadExistingImages() {
+            const optionId = document.getElementById('option-select').value;
+            if (!optionId) {
+                document.getElementById('existing-images').style.display = 'none';
+                return;
+            }
+
+            try {
+                const data = await fetchAPI(`admin/get_option_images.php?option_id=${optionId}`);
+
+                if (data && data.success && data.images.length > 0) {
+                    const container = document.getElementById('current-images');
+                    container.innerHTML = data.images.map(img => `
+                        <div class="preview-item ${img.is_primary ? 'primary' : ''}">
+                            <img src="${img.image_url}" alt="Image">
+                            ${img.is_primary ? '<span class="badge">Primary</span>' : ''}
+                            <button class="remove-btn" onclick="deleteImage(${img.id}, ${optionId})">×</button>
+                        </div>
+                    `).join('');
+                    document.getElementById('existing-images').style.display = 'block';
+                } else {
+                    document.getElementById('existing-images').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error loading existing images:', error);
+            }
+        }
+
+        // File input handler
+        document.getElementById('file-input').addEventListener('change', (e) => {
+            selectedFiles = Array.from(e.target.files);
+            displayFilePreviews();
+        });
+
+        function displayFilePreviews() {
+            const container = document.getElementById('file-preview');
+            container.innerHTML = '';
+
+            selectedFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const div = document.createElement('div');
+                    div.className = 'preview-item';
+                    div.innerHTML = `
+                        <img src="${e.target.result}" alt="${file.name}">
+                        <button class="remove-btn" onclick="removeFile(${index})">×</button>
+                    `;
+                    container.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            updatePrimarySelect();
+        }
+
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            document.getElementById('file-input').files = createFileList(selectedFiles);
+            displayFilePreviews();
+        }
+
+        function createFileList(files) {
+            const dt = new DataTransfer();
+            files.forEach(file => dt.items.add(file));
+            return dt.files;
+        }
+
+        function addUrlInput() {
+            const urlList = document.getElementById('url-list');
+            const div = document.createElement('div');
+            div.className = 'url-item';
+            div.innerHTML = `
+                <input type="text" placeholder="https://example.com/image.jpg" class="url-input">
+                <button onclick="removeUrlInput(this)">Remove</button>
+            `;
+            urlList.appendChild(div);
+            updatePrimarySelect();
+        }
+
+        function removeUrlInput(btn) {
+            btn.parentElement.remove();
+            updatePrimarySelect();
+        }
+
+        function updatePrimarySelect() {
+            const select = document.getElementById('primary-select');
+            const fileCount = selectedFiles.length;
+            const urlCount = document.querySelectorAll('.url-input').length;
+            const total = fileCount + urlCount;
+
+            select.innerHTML = '';
+            for (let i = 0; i < total; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i < fileCount ? `File ${i + 1}` : `URL ${i - fileCount + 1}`;
+                select.appendChild(option);
+            }
+        }
+
+        async function uploadImages() {
+            const optionId = document.getElementById('option-select').value;
+            if (!optionId) {
+                showMessage('Please select an option first', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('option_id', optionId);
+
+            // Add files
+            selectedFiles.forEach(file => {
+                formData.append('images[]', file);
+            });
+
+            // Add URLs
+            const urls = Array.from(document.querySelectorAll('.url-input'))
+                .map(input => input.value.trim())
+                .filter(url => url);
+
+            urls.forEach(url => {
+                formData.append('image_urls[]', url);
+            });
+
+            // Add primary selection
+            formData.append('set_primary', document.getElementById('primary-select').value);
+
+            if (selectedFiles.length === 0 && urls.length === 0) {
+                showMessage('Please select at least one file or enter a URL', 'error');
+                return;
+            }
+
+            try {
+                showProgress(true);
+
+                // Now using fetchAPI which supports FormData
+                const data = await fetchAPI('admin/upload_images.php', 'POST', formData);
+
+                if (data && data.success) {
+                    showMessage(`✅ ${data.message}`, 'success');
+                    // ... reset form ...
+                    await loadExistingImages();
+                } else {
+                    const errorMsg = data ? (data.error || 'Upload failed') : 'Koneksi API gagal';
+                    showMessage(`❌ ${errorMsg}`, 'error');
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                showMessage('Upload failed: ' + error.message, 'error');
+            } finally {
+                showProgress(false);
+            }
+        }
+
+        async function deleteImage(imageId, optionId) {
+            if (!confirm('Delete this image?')) return;
+
+            try {
+                const data = await fetchAPI('admin/delete_image.php', 'POST', { image_id: imageId, option_id: optionId });
+
+                if (data && data.success) {
+                    showMessage('Image deleted', 'success');
+                    await loadExistingImages();
+                } else {
+                    showMessage('Delete failed: ' + (data?.error || 'Unknown error'), 'error');
+                }
+            } catch (error) {
+                showMessage('Delete failed: ' + error.message, 'error');
+            }
+        }
+
+        function showProgress(show) {
+            document.getElementById('progress').style.display = show ? 'block' : 'none';
+            if (show) {
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += 10;
+                    document.getElementById('progress-bar').style.width = progress + '%';
+                    document.getElementById('progress-bar').textContent = progress + '%';
+                    if (progress >= 90) clearInterval(interval);
+                }, 100);
+            }
+        }
+
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = `message ${type}`;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 5000);
+        }
+    </script>
+</body>
+
+</html>

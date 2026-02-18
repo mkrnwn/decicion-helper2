@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chart Data Structures - Visual Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-right: 10px;
+            transition: all 0.3s;
+        }
+
+        .controls button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .controls button.active {
+            background: #4CAF50;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .chart-card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .chart-card canvas {
+            max-height: 400px;
+        }
+
+        .info-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-panel h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .info-panel pre {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.9rem;
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .status.loading {
+            background: #FFF59D;
+        }
+
+        .status.success {
+            background: #C8E6C9;
+        }
+
+        .status.error {
+            background: #FFCDD2;
+        }
+
+        @media (max-width: 768px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📊 Chart Data Structures - Visual Demo</h1>
+
+        <div id="status" class="status loading">
+            ⏳ Loading sample data...
+        </div>
+
+        <div class="controls">
+            <button onclick="loadSampleData()" class="active">🔄 Load Sample Data</button>
+            <button onclick="toggleJSON()">📄 Toggle JSON</button>
+            <button onclick="window.open('test_chart_data_structures.php', '_blank')">🧪 Run Test Script</button>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h2>📊 Bar Chart - Total Score Comparison</h2>
+                <canvas id="barChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h2>🕸️ Radar Chart - Multi-Criteria Comparison</h2>
+                <canvas id="radarChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h2>📉 Gap Chart - Score Distance</h2>
+                <canvas id="gapChart"></canvas>
+            </div>
+        </div>
+
+        <div id="jsonPanel" class="info-panel" style="display: none;">
+            <h3>📋 JSON Structure</h3>
+            <pre id="jsonOutput"></pre>
+        </div>
+    </div>
+
+    <script>
+        let charts = {
+            bar: null,
+            radar: null,
+            gap: null
+        };
+
+        const sampleData = {
+            barChart: {
+                type: 'bar',
+                data: {
+                    labels: ['Samsung Galaxy A54', 'Xiaomi Redmi Note 12', 'OPPO A77', 'Nokia G20'],
+                    datasets: [{
+                        label: 'Total Score',
+                        data: [1850.5, 1305.0, 1150.0, 703.5],
+                        backgroundColor: ['#4CAF50', '#2196F3', '#FF9800', '#9C27B0'],
+                        borderColor: ['#4CAF50', '#2196F3', '#FF9800', '#9C27B0'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Perbandingan Total Score Antar Opsi',
+                            font: { size: 16, weight: 'bold' }
+                        },
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Score' }
+                        }
+                    }
+                }
+            },
+            radarChart: {
+                type: 'radar',
+                data: {
+                    labels: ['Harga', 'RAM', 'Battery', 'Storage', 'Camera'],
+                    datasets: [
+                        {
+                            label: 'Samsung Galaxy A54',
+                            data: [450.2, 380.5, 520.8, 300.0, 199.0],
+                            backgroundColor: 'rgba(76, 175, 80, 0.2)',
+                            borderColor: '#4CAF50',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#4CAF50'
+                        },
+                        {
+                            label: 'Xiaomi Redmi Note 12',
+                            data: [490.0, 280.0, 350.0, 120.0, 65.0],
+                            backgroundColor: 'rgba(33, 150, 243, 0.2)',
+                            borderColor: '#2196F3',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#2196F3'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Perbandingan Skor Per Kriteria',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 100 }
+                        }
+                    }
+                }
+            },
+            gapChart: {
+                type: 'bar',
+                data: {
+                    labels: ['Samsung A54', 'Xiaomi Note 12', 'OPPO A77', 'Nokia G20'],
+                    datasets: [{
+                        label: 'Gap dari Opsi Sebelumnya',
+                        data: [0, 545.5, 155.0, 446.5],
+                        backgroundColor: ['#9E9E9E', '#F44336', '#4CAF50', '#F44336'],
+                        borderColor: ['#9E9E9E', '#F44336', '#4CAF50', '#F44336'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Jarak Skor Antar Opsi',
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Gap Score' }
+                        }
+                    }
+                }
+            }
+        };
+
+        function loadSampleData() {
+            updateStatus('loading', '⏳ Loading charts...');
+
+            // Destroy existing charts
+            Object.keys(charts).forEach(key => {
+                if (charts[key]) {
+                    charts[key].destroy();
+                }
+            });
+
+            // Create new charts
+            setTimeout(() => {
+                charts.bar = new Chart(
+                    document.getElementById('barChart'),
+                    sampleData.barChart
+                );
+
+                charts.radar = new Chart(
+                    document.getElementById('radarChart'),
+                    sampleData.radarChart
+                );
+
+                charts.gap = new Chart(
+                    document.getElementById('gapChart'),
+                    sampleData.gapChart
+                );
+
+                updateStatus('success', '✅ Charts loaded successfully!');
+            }, 500);
+        }
+
+        function toggleJSON() {
+            const panel = document.getElementById('jsonPanel');
+            const output = document.getElementById('jsonOutput');
+
+            if (panel.style.display === 'none') {
+                output.textContent = JSON.stringify({
+                    barChart: sampleData.barChart,
+                    radarChart: sampleData.radarChart,
+                    gapChart: sampleData.gapChart
+                }, null, 2);
+                panel.style.display = 'block';
+            } else {
+                panel.style.display = 'none';
+            }
+        }
+
+        function updateStatus(type, message) {
+            const status = document.getElementById('status');
+            status.className = `status ${type}`;
+            status.textContent = message;
+
+            if (type === 'success') {
+                setTimeout(() => {
+                    status.style.display = 'none';
+                }, 3000);
+            } else {
+                status.style.display = 'block';
+            }
+        }
+
+        // Auto-load on page load
+        window.addEventListener('load', loadSampleData);
+    </script>
+</body>
+
+</html>
